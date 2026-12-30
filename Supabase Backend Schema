@@ -1,0 +1,83 @@
+-- ============================================================================
+-- KANHAI VILLAGE VANSHAVALI — PRODUCTION POSTGRESQL / SUPABASE BACKEND SCHEMA
+-- Run this entire script inside Supabase Dashboard -> SQL Editor -> New Query
+-- ============================================================================
+
+-- 1. Enable Fuzzy Search Extension (handles spelling variations like Rajender/Rajinder)
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+-- 2. Main Village Members Table
+CREATE TABLE IF NOT EXISTS public.members (
+  id          TEXT PRIMARY KEY,                  -- e.g. 'KAN-001'
+  name_en     TEXT NOT NULL,                     -- Full Name in English
+  name_hi     TEXT DEFAULT '',                   -- Full Name in Hindi (Devanagari)
+  father_id   TEXT REFERENCES public.members(id) ON DELETE SET NULL,
+  generation  INTEGER NOT NULL DEFAULT 1,
+  thok        TEXT NOT NULL DEFAULT 'Chaudhary Thok',
+  status      TEXT NOT NULL DEFAULT 'Living' CHECK (status IN ('Living', 'Late')),
+  years       TEXT DEFAULT '',                   -- e.g. '1950 – Present'
+  details     TEXT DEFAULT '',                   -- Occupation, achievements, bio
+  created_at  TIMESTAMPTZ DEFAULT NOW(),
+  updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 3. Community Suggestions Queue (for Admin Approval)
+CREATE TABLE IF NOT EXISTS public.suggestions (
+  id          TEXT PRIMARY KEY,
+  name_en     TEXT NOT NULL,
+  name_hi     TEXT DEFAULT '',
+  father_id   TEXT REFERENCES public.members(id) ON DELETE SET NULL,
+  thok        TEXT DEFAULT 'Chaudhary Thok',
+  status      TEXT DEFAULT 'Living',
+  details     TEXT DEFAULT '',
+  submitter   TEXT NOT NULL,
+  review_state TEXT NOT NULL DEFAULT 'pending' CHECK (review_state IN ('pending', 'approved', 'rejected')),
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 4. High-Speed Indexes (Zero-Lag Tree & Fuzzy Search for 10,000+ Villagers)
+CREATE INDEX IF NOT EXISTS idx_members_father_id ON public.members(father_id);
+CREATE INDEX IF NOT EXISTS idx_members_thok ON public.members(thok);
+CREATE INDEX IF NOT EXISTS idx_members_generation ON public.members(generation);
+CREATE INDEX IF NOT EXISTS idx_members_name_trgm ON public.members USING gin (name_en gin_trgm_ops);
+
+-- 5. Recursive CTE Function: Fetch Complete Ancestor Lineage in Milliseconds
+CREATE OR REPLACE FUNCTION public.get_ancestor_lineage(target_member_id TEXT)
+RETURNS TABLE (
+  id TEXT,
+  name_en TEXT,
+  name_hi TEXT,
+  father_id TEXT,
+  generation INTEGER,
+  depth INTEGER
+) AS $$
+WITH RECURSIVE lineage AS (
+  SELECT m.id, m.name_en, m.name_hi, m.father_id, m.generation, 0 AS depth
+  FROM public.members m
+  WHERE m.id = target_member_id
+  UNION ALL
+  SELECT p.id, p.name_en, p.name_hi, p.father_id, p.generation, l.depth + 1
+  FROM public.members p
+  INNER JOIN lineage l ON p.id = l.father_id
+)
+SELECT * FROM lineage ORDER BY depth ASC;
+$$ LANGUAGE SQL STABLE;
+
+-- 6. Row Level Security (RLS) Policies
+ALTER TABLE public.members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.suggestions ENABLE ROW LEVEL SECURITY;
+
+-- Public Read Access for everyone in the village
+CREATE POLICY "Public can view all members"
+  ON public.members FOR SELECT USING (true);
+
+-- Anyone can submit a community suggestion
+CREATE POLICY "Public can submit suggestions"
+  ON public.suggestions FOR INSERT WITH CHECK (true);
+
+-- Allow Admin REST operations (Note: For production, restrict write policies to authenticated admin JWT)
+CREATE POLICY "Admin manage members"
+  ON public.members FOR ALL USING (true) WITH CHECK (true);
+
+CREATE POLICY "Admin manage suggestions"
+  ON public.suggestions FOR ALL USING (true) WITH CHECK (true);
