@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kanhai Village Vanshavali — Gurugram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            forest: '#1B4332',
+            emeraldDeep: '#2D6A4F',
+            gold: '#C9A227',
+            goldLight: '#F4EBD0',
+            sand: '#E8E2D5',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+            serif: ['Playfair Display', 'Noto Sans Devanagari', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      font-size: 16px;
+    }
+    html.large-text {
+      font-size: 19px;
+    }
+    body {
+      background-color: #FAF8F5;
+      color: #1F2937;
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth SVG Canvas */
+    #tree-viewport {
+      touch-action: none;
+      cursor: grab;
+      background-image: radial-gradient(#D9D2C5 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #tree-viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Node card hover & pulse */
+    .tree-node-group {
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .tree-node-group:hover .node-card-bg {
+      stroke: #C9A227;
+      stroke-width: 2.2;
+    }
+    @keyframes highlightPulse {
+      0% { stroke-opacity: 1; stroke-width: 4; }
+      50% { stroke-opacity: 0.35; stroke-width: 10; }
+      100% { stroke-opacity: 1; stroke-width: 4; }
+    }
+    .node-highlight-ring {
+      animation: highlightPulse 1.3s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF8F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C9A22780;
+      border-radius: 9999px;
+    }
+
+    /* Drawer / Sheet Animations */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Voice pulse */
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+    .mic-listening {
+      animation: micPulse 1.2s infinite;
+      background-color: #DC2626 !important;
+      color: #FFFFFF !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-forest text-white shadow-lg border-b border-gold/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gold/20 border border-gold/50 flex items-center justify-center shrink-0">
+            <!-- Banyan / Tree Heritage SVG -->
+            <svg class="w-6 h-6 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22v-8"/>
+              <path d="M12 14c-4.5 0-8-2.5-8-6.5C4 4.5 7.5 2 12 2s8 2.5 8 5.5c0 4-3.5 6.5-8 6.5z"/>
+              <path d="M8 14c-1 2-1.5 4-1.5 6"/>
+              <path d="M16 14c1 2 1.5 4 1.5 6"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="brand-title" class="font-serif text-lg sm:text-xl font-bold tracking-wide leading-tight text-white">
+              Kanhai Vanshavali
+            </h1>
+            <p id="brand-subtitle" class="text-[11px] sm:text-xs text-goldLight/80 tracking-wide">
+              Kanhai Village • Gurugram Heritage
+            </p>
+          </div>
+        </div>
+
+        <!-- Accessibility & Quick Action Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Language Toggle -->
+          <button id="btn-lang" onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition flex items-center gap-1" title="Switch Language">
+            <span id="lang-label">हिन्दी</span>
+          </button>
+
+          <!-- Bada Text (A+) Toggle -->
+          <button id="btn-text-size" onclick="toggleTextSize()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold transition flex items-center gap-1" title="Increase Font Size for Elders">
+            <span>A+</span>
+            <span class="hidden sm:inline" data-i18n="badaText">Bada Text</span>
+          </button>
+
+          <!-- Add / Suggest Member -->
+          <button onclick="openAddModal()" class="px-3 py-1.5 rounded-lg bg-gold hover:bg-yellow-500 text-forest font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span data-i18n="addSuggest">Add / Suggest</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <nav class="mt-3 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
+        <button onclick="switchTab('tree')" id="tab-tree" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-white text-forest shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v4m0 0H7a2 2 0 00-2 2v2m7-4h5a2 2 0 012 2v2M5 12v4m14-4v4"/>
+          </svg>
+          <span data-i18n="tabTree">Tree View</span>
+        </button>
+
+        <button onclick="switchTab('list')" id="tab-list" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-white/10 text-white/90 hover:bg-white/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span data-i18n="tabList">Member List</span>
+          <span id="member-count-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-gold/25 text-goldLight">26</span>
+        </button>
+
+        <button onclick="switchTab('rishta')" id="tab-rishta" class="tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-white/10 text-white/90 hover:bg-white/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+          <span data-i18n="tabRishta">Rishta Finder</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- ========== VIEW 1: INTERACTIVE TREE VIEW ========== -->
+    <section id="view-tree" class="flex-1 flex flex-col relative">
+      <!-- Tree Toolbar -->
+      <div class="bg-white/90 backdrop-blur border-b border-sand px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-medium text-gray-500 hidden md:inline" data-i18n="treeHint">
+            Drag to pan • Scroll or pinch to zoom • Tap any card for details
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="expandAll()" class="px-2.5 py-1.5 rounded-lg bg-ivory hover:bg-sand/60 border border-sand text-xs font-semibold text-forest transition" data-i18n="expandAll">
+              Expand All
+            </button>
+            <button onclick="collapseToGen2()" class="px-2.5 py-1.5 rounded-lg bg-ivory hover:bg-sand/60 border border-sand text-xs font-semibold text-forest transition" data-i18n="collapseBranches">
+              Compact View
+            </button>
+          </div>
+        </div>
+
+        <!-- One-Click HD Poster Download -->
+        <button onclick="downloadHDPoster()" id="btn-download-hd" class="px-3.5 py-2 rounded-xl bg-emeraldDeep hover:bg-forest text-white text-xs sm:text-sm font-semibold shadow-md transition flex items-center gap-2">
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          <span data-i18n="downloadHD">Download HD Tree</span>
+        </button>
+      </div>
+
+      <!-- Interactive SVG Canvas Container -->
+      <div id="tree-viewport" class="relative flex-1 w-full min-h-[70vh] sm:min-h-[76vh] overflow-hidden select-none">
+        <svg id="tree-svg" class="w-full h-full block">
+          <defs>
+            <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#1B4332" flood-opacity="0.10" />
+            </filter>
+          </defs>
+          <g id="tree-camera">
+            <g id="tree-links"></g>
+            <g id="tree-nodes"></g>
+          </g>
+        </svg>
+
+        <!-- Legend Pill (Top-Left) -->
+        <div class="absolute top-3 left-3 bg-white/90 backdrop-blur border border-sand rounded-xl px-3 py-2 shadow-sm text-[11px] flex flex-wrap items-center gap-3 pointer-events-none">
+          <span class="flex items-center gap-1.5 font-medium text-gray-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span data-i18n="living">Living</span>
+          </span>
+          <span class="flex items-center gap-1.5 font-medium text-gray-700">
+            <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+            <span data-i18n="late">Late (Swargiya)</span>
+          </span>
+        </div>
+
+        <!-- Floating Bottom-Right Zoom & Fit Controls -->
+        <div class="absolute bottom-5 right-4 sm:right-6 flex flex-col gap-2 z-20">
+          <button onclick="zoomBy(1.22)" class="w-11 h-11 rounded-xl bg-white hover:bg-ivory text-forest border border-sand shadow-lg flex items-center justify-center font-bold text-lg transition active:scale-95" title="Zoom In">+</button>
+          <button onclick="zoomBy(0.82)" class="w-11 h-11 rounded-xl bg-white hover:bg-ivory text-forest border border-sand shadow-lg flex items-center justify-center font-bold text-lg transition active:scale-95" title="Zoom Out">−</button>
+          <button onclick="fitTreeToScreen(true)" class="w-11 h-11 rounded-xl bg-forest hover:bg-emeraldDeep text-gold border border-gold/40 shadow-lg flex items-center justify-center transition active:scale-95" title="Reset / Fit View">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== VIEW 2: MEMBER DIRECTORY (LIST VIEW) ========== -->
+    <section id="view-list" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-2xl border border-sand shadow-sm p-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Fuzzy Search + Voice -->
+          <div class="md:col-span-6 relative flex items-center">
+            <svg class="w-5 h-5 text-gray-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input id="search-input" type="text" oninput="renderMemberList()" placeholder="Search by name, father's name, or thok (typo-tolerant)..." class="w-full pl-11 pr-12 py-3 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none text-sm transition" />
+            <button id="btn-voice" onclick="startVoiceSearch()" class="absolute right-2 w-9 h-9 rounded-lg bg-forest/10 hover:bg-forest/20 text-forest flex items-center justify-center transition" title="Voice Search (Bol kar dhoondhein)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Filter: Generation -->
+          <div class="md:col-span-3">
+            <select id="filter-gen" onchange="renderMemberList()" class="w-full px-3.5 py-3 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none text-sm font-medium text-gray-700">
+              <option value="all" data-i18n="allGenerations">All Generations</option>
+            </select>
+          </div>
+
+          <!-- Filter: Thok / Khandan -->
+          <div class="md:col-span-3">
+            <select id="filter-thok" onchange="renderMemberList()" class="w-full px-3.5 py-3 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none text-sm font-medium text-gray-700">
+              <option value="all" data-i18n="allThoks">All Thoks / Khandans</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between text-xs text-gray-500">
+          <span id="list-result-count">Showing 26 members</span>
+          <button onclick="clearFilters()" class="text-emeraldDeep hover:underline font-semibold" data-i18n="resetFilters">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- Member Cards Grid -->
+      <div id="member-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ========== VIEW 3: RISHTA FINDER ========== -->
+    <section id="view-rishta" class="hidden max-w-4xl w-full mx-auto px-3 sm:px-6 py-6">
+      <div class="bg-white rounded-2xl border border-sand shadow-sm p-5 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-goldLight text-forest text-xs font-bold tracking-wide uppercase mb-2" data-i18n="rishtaBadge">
+            Smart Lineage Engine
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-forest" data-i18n="rishtaTitle">
+            Rishta Finder
+          </h2>
+          <p class="text-sm text-gray-600 mt-1" data-i18n="rishtaSubtitle">
+            Select any two villagers to instantly calculate their exact relationship and common ancestor.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest mb-1.5" data-i18n="personA">Person 1</label>
+            <select id="rishta-person-a" onchange="calculateRishta()" class="w-full px-4 py-3 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none text-sm font-medium"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest mb-1.5" data-i18n="personB">Person 2</label>
+            <select id="rishta-person-b" onchange="calculateRishta()" class="w-full px-4 py-3 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none text-sm font-medium"></select>
+          </div>
+        </div>
+
+        <!-- Result Card -->
+        <div id="rishta-result" class="rounded-2xl bg-ivory border border-gold/40 p-5 sm:p-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== DETAIL DRAWER / BOTTOM SHEET ==================== -->
+  <div id="detail-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="drawer-backdrop" onclick="closeDetailDrawer()" class="drawer-backdrop absolute inset-0 bg-black/45 backdrop-blur-[2px] opacity-0"></div>
+    <div id="drawer-panel" class="drawer-panel absolute bottom-0 sm:top-0 right-0 w-full sm:w-[420px] max-h-[88vh] sm:max-h-full bg-white rounded-t-3xl sm:rounded-none sm:rounded-l-3xl shadow-2xl flex flex-col translate-y-full sm:translate-y-0 sm:translate-x-full overflow-hidden">
+      <!-- Handle for mobile -->
+      <div class="sm:hidden flex justify-center pt-3 pb-1">
+        <div class="w-12 h-1.5 rounded-full bg-gray-300"></div>
+      </div>
+      <!-- Header -->
+      <div class="px-6 pt-4 pb-5 bg-forest text-white relative">
+        <button onclick="closeDetailDrawer()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
+          ✕
+        </button>
+        <div class="flex items-center gap-3.5 pr-8">
+          <div id="drawer-avatar" class="w-14 h-14 rounded-2xl bg-gold/25 border border-gold text-goldLight font-serif font-bold text-xl flex items-center justify-center shrink-0">
+            BR
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="drawer-gen-badge" class="px-2 py-0.5 rounded-md bg-gold text-forest text-[11px] font-bold">Gen 1</span>
+              <span id="drawer-status-badge" class="px-2 py-0.5 rounded-md bg-white/15 text-xs font-medium">Late</span>
+            </div>
+            <h3 id="drawer-name" class="font-serif text-xl font-bold mt-1 leading-snug">Member Name</h3>
+            <p id="drawer-thok" class="text-xs text-goldLight/90">Chaudhary Panna</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div id="drawer-body" class="p-6 overflow-y-auto flex-1 space-y-4 text-sm"></div>
+
+      <!-- Footer Actions -->
+      <div class="p-4 border-t border-sand bg-ivory grid grid-cols-2 gap-3">
+        <button id="btn-drawer-whatsapp" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          <span data-i18n="shareWhatsApp">Share WhatsApp</span>
+        </button>
+        <button id="btn-drawer-rishta" class="px-4 py-3 rounded-xl bg-forest hover:bg-emeraldDeep text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+          <span data-i18n="findRishta">Find Rishta</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / SUGGEST MEMBER MODAL ==================== -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeAddModal()" class="absolute inset-0 bg-black/50 backdrop-blur-[2px]"></div>
+    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-sand">
+      <div class="px-6 py-4 bg-forest text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold" data-i18n="addModalTitle">Add / Suggest Member</h3>
+          <p class="text-xs text-goldLight/80" data-i18n="addModalSub">Stored locally in this preview • Instant live update</p>
+        </div>
+        <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="add-member-form" onsubmit="handleAddMember(event)" class="p-6 space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1" data-i18n="fullNameLabel">Full Name *</label>
+          <input id="input-name" type="text" required placeholder="e.g. Aarav Yadav" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1" data-i18n="fatherLabel">Father's Name (Select from Tree) *</label>
+          <select id="input-father" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1" data-i18n="thokLabel">Thok / Khandan</label>
+            <input id="input-thok" type="text" placeholder="e.g. Chaudhary Panna" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1" data-i18n="statusLabel">Status</label>
+            <select id="input-status" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none">
+              <option value="Living">Living</option>
+              <option value="Late">Late (Swargiya)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1" data-i18n="yearsLabel">Birth / Life Years (Optional)</label>
+          <input id="input-years" type="text" placeholder="e.g. 2002 – Present" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1" data-i18n="detailsLabel">Occupation / Details</label>
+          <textarea id="input-details" rows="2" placeholder="e.g. Software Engineer in Gurugram, B.Tech graduate" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sand focus:border-emeraldDeep outline-none"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-emeraldDeep text-white font-semibold shadow-md transition" data-i18n="saveMember">Add to Tree</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div id="toast-inner" class="px-5 py-3 rounded-2xl bg-forest text-white border border-gold/40 shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-gold"></span>
+      <span id="toast-msg">Notification</span>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ENGINE ==================== -->
+  <script>
+    /* ============================================================
+       1. INITIAL SAMPLE DATA (26 Realistic Kanhai Village Members)
+       ============================================================ */
+    const STORAGE_KEY = 'kanhai_vanshavali_v1';
+
+    const INITIAL_MEMBERS = [
+      // Generation 1 (Founder)
+      { id: 'KAN-001', name: 'Baba Ramkishan', fatherId: null, generation: 1, thok: 'Kanhai Mool', status: 'Late', years: '1895 – 1978', details: 'Respected founder elder of the Kanhai lineage. Known for community panchayat leadership and generosity.' },
+
+      // Generation 2 (3 Branches / Thoks)
+      { id: 'KAN-002', name: 'Chaudhary Harlal', fatherId: 'KAN-001', generation: 2, thok: 'Chaudhary Panna', status: 'Late', years: '1922 – 2004', details: 'Eldest son of Baba Ramkishan. Former village Sarpanch and agricultural pioneer in Gurugram.' },
+      { id: 'KAN-003', name: 'Nambardar Deepchand', fatherId: 'KAN-001', generation: 2, thok: 'Nambardar Thok', status: 'Late', years: '1926 – 2009', details: 'Served as Kanhai Village Nambardar for over 40 years. Deeply respected for fair dispute resolution.' },
+      { id: 'KAN-004', name: 'Master Bhim Singh', fatherId: 'KAN-001', generation: 2, thok: 'Master Ji Khandan', status: 'Late', years: '1931 – 2015', details: 'First government school headmaster from the family. Inspired generations toward higher education.' },
+
+      // Generation 3 — Under Chaudhary Harlal
+      { id: 'KAN-005', name: 'Subedar Rajender Singh', fatherId: 'KAN-002', generation: 3, thok: 'Chaudhary Panna', status: 'Living', years: '1950 – Present', details: 'Retired Indian Army Subedar (1971 War Veteran). Active elder in Kanhai RWA & temple committee.' },
+      { id: 'KAN-006', name: 'Satpal Yadav', fatherId: 'KAN-002', generation: 3, thok: 'Chaudhary Panna', status: 'Living', years: '1955 – Present', details: 'Businessman & real estate advisor in Sector 45, Gurugram.' },
+      { id: 'KAN-007', name: 'Dharampal Yadav', fatherId: 'KAN-002', generation: 3, thok: 'Chaudhary Panna', status: 'Late', years: '1958 – 2021', details: 'Retired Haryana Roadways Inspector. Known for his warm hospitality.' },
+
+      // Generation 3 — Under Nambardar Deepchand
+      { id: 'KAN-008', name: 'Omprakash Nambardar', fatherId: 'KAN-003', generation: 3, thok: 'Nambardar Thok', status: 'Living', years: '1952 – Present', details: 'Current Nambardar of Kanhai Village. Maintains traditional village records and customs.' },
+      { id: 'KAN-009', name: 'Mahender Singh', fatherId: 'KAN-003', generation: 3, thok: 'Nambardar Thok', status: 'Living', years: '1957 – Present', details: 'Retired PWD Engineer, Haryana Government.' },
+      { id: 'KAN-010', name: 'Sukhbir Yadav', fatherId: 'KAN-003', generation: 3, thok: 'Nambardar Thok', status: 'Living', years: '1962 – Present', details: 'Transport & Logistics entrepreneur in Gurugram.' },
+
+      // Generation 3 — Under Master Bhim Singh
+      { id: 'KAN-011', name: 'Dr. Suresh Kumar', fatherId: 'KAN-004', generation: 3, thok: 'Master Ji Khandan', status: 'Living', years: '1959 – Present', details: 'Senior Physician & Medical Director. Organizes free health camps in Kanhai.' },
+      { id: 'KAN-012', name: 'Adv. Rameshwar Dayal', fatherId: 'KAN-004', generation: 3, thok: 'Master Ji Khandan', status: 'Living', years: '1964 – Present', details: 'Senior Advocate at Gurugram District Court & Punjab-Haryana High Court.' },
+
+      // Generation 4 — Under Chaudhary Panna
+      { id: 'KAN-013', name: 'Vikram Yadav', fatherId: 'KAN-005', generation: 4, thok: 'Chaudhary Panna', status: 'Living', years: '1979 – Present', details: 'Senior Software Architect in Cyber City, Gurugram.' },
+      { id: 'KAN-014', name: 'Capt. Ankit Yadav', fatherId: 'KAN-005', generation: 4, thok: 'Chaudhary Panna', status: 'Living', years: '1984 – Present', details: 'Serving Officer in the Indian Army, following his father’s footsteps.' },
+      { id: 'KAN-015', name: 'Priya Yadav', fatherId: 'KAN-006', generation: 4, thok: 'Chaudhary Panna', status: 'Living', years: '1986 – Present', details: 'Chartered Accountant (CA) & Finance Lead at a multinational firm.' },
+      { id: 'KAN-016', name: 'Deepak Yadav', fatherId: 'KAN-006', generation: 4, thok: 'Chaudhary Panna', status: 'Living', years: '1989 – Present', details: 'Entrepreneur managing hospitality & co-working spaces in Sector 44.' },
+      { id: 'KAN-017', name: 'Sahil Yadav', fatherId: 'KAN-007', generation: 4, thok: 'Chaudhary Panna', status: 'Living', years: '1992 – Present', details: 'Civil Engineer & Government Contractor.' },
+
+      // Generation 4 — Under Nambardar Thok
+      { id: 'KAN-018', name: 'Rohit Nambardar', fatherId: 'KAN-008', generation: 4, thok: 'Nambardar Thok', status: 'Living', years: '1981 – Present', details: 'Youth leader and sports organizer in Kanhai Village.' },
+      { id: 'KAN-019', name: 'Kavita Yadav', fatherId: 'KAN-008', generation: 4, thok: 'Nambardar Thok', status: 'Living', years: '1985 – Present', details: 'Assistant Professor of Mathematics at Delhi University.' },
+      { id: 'KAN-020', name: 'Aman Yadav', fatherId: 'KAN-009', generation: 4, thok: 'Nambardar Thok', status: 'Living', years: '1988 – Present', details: 'Product Manager at a fintech company in Gurugram.' },
+      { id: 'KAN-021', name: 'Nitin Yadav', fatherId: 'KAN-010', generation: 4, thok: 'Nambardar Thok', status: 'Living', years: '1994 – Present', details: 'MBA graduate managing family logistics business.' },
+
+      // Generation 4 — Under Master Ji Khandan
+      { id: 'KAN-022', name: 'Dr. Neha Yadav', fatherId: 'KAN-011', generation: 4, thok: 'Master Ji Khandan', status: 'Living', years: '1987 – Present', details: 'Pediatrician at Medanta Hospital, Gurugram.' },
+      { id: 'KAN-023', name: 'Kunal Yadav', fatherId: 'KAN-011', generation: 4, thok: 'Master Ji Khandan', status: 'Living', years: '1991 – Present', details: 'Data Scientist & AI Researcher.' },
+      { id: 'KAN-024', name: 'Adv. Harshita Yadav', fatherId: 'KAN-012', generation: 4, thok: 'Master Ji Khandan', status: 'Living', years: '1993 – Present', details: 'Corporate Lawyer practicing in Delhi NCR.' },
+      { id: 'KAN-025', name: 'Yash Yadav', fatherId: 'KAN-012', generation: 4, thok: 'Master Ji Khandan', status: 'Living', years: '1998 – Present', details: 'B.Tech Computer Science graduate & web developer.' },
+      { id: 'KAN-026', name: 'Aryan Yadav', fatherId: 'KAN-013', generation: 5, thok: 'Chaudhary Panna', status: 'Living', years: '2011 – Present', details: 'Student & State-level U-15 Cricket player from Kanhai.' },
+    ];
+
+    /* ============================================================
+       2. I18N DICTIONARY (ENGLISH & HINDI)
+       ============================================================ */
+    const I18N = {
+      en: {
+        brandTitle: 'Kanhai Vanshavali',
+        brandSubtitle: 'Kanhai Village • Gurugram Heritage',
+        langSwitch: 'हिन्दी',
+        badaText: 'Bada Text',
+        addSuggest: 'Add / Suggest',
+        tabTree: 'Tree View',
+        tabList: 'Member List',
+        tabRishta: 'Rishta Finder',
+        treeHint: 'Drag to pan • Scroll or pinch to zoom • Tap any card for details',
+        expandAll: 'Expand All',
+        collapseBranches: 'Compact View',
+        downloadHD: 'Download HD Tree',
+        living: 'Living',
+        late: 'Late (Swargiya)',
+        allGenerations: 'All Generations',
+        allThoks: 'All Thoks / Khandans',
+        resetFilters: 'Reset Filters',
+        rishtaBadge: 'Smart Lineage Engine',
+        rishtaTitle: 'Rishta Finder',
+        rishtaSubtitle: 'Select any two villagers to instantly calculate their exact relationship and common ancestor.',
+        personA: 'Person 1',
+        personB: 'Person 2',
+        shareWhatsApp: 'Share WhatsApp',
+        findRishta: 'Find Rishta',
+        addModalTitle: 'Add / Suggest Member',
+        addModalSub: 'Stored locally in this preview • Instant live update',
+        fullNameLabel: 'Full Name *',
+        fatherLabel: "Father's Name (Select from Tree) *",
+        thokLabel: 'Thok / Khandan',
+        statusLabel: 'Status',
+        yearsLabel: 'Birth / Life Years (Optional)',
+        detailsLabel: 'Occupation / Details',
+        cancel: 'Cancel',
+        saveMember: 'Add to Tree',
+        viewInTree: 'View in Tree',
+        searchPlaceholder: "Search by name, father's name, or thok (typo-tolerant)...",
+      },
+      hi: {
+        brandTitle: 'कन्हाई वंशावली',
+        brandSubtitle: 'कन्हाई गाँव • गुरुग्राम विरासत',
+        langSwitch: 'English',
+        badaText: 'बड़ा टेक्स्ट',
+        addSuggest: 'नाम जोड़ें',
+        tabTree: 'वंश वृक्ष',
+        tabList: 'सदस्य सूची',
+        tabRishta: 'रिश्ता खोजें',
+        treeHint: 'खींच कर घुमाएँ • ज़ूम करें • विवरण के लिए नाम पर टैप करें',
+        expandAll: 'सभी खोलें',
+        collapseBranches: 'संक्षिप्त दृश्य',
+        downloadHD: 'HD ट्री डाउनलोड करें',
+        living: 'जीवित',
+        late: 'स्वर्गीय',
+        allGenerations: 'सभी पीढ़ियाँ',
+        allThoks: 'सभी थोक / खानदान',
+        resetFilters: 'फ़िल्टर हटाएँ',
+        rishtaBadge: 'स्मार्ट वंशावली इंजन',
+        rishtaTitle: 'रिश्ता खोजक (Rishta Finder)',
+        rishtaSubtitle: 'गाँव के किन्हीं भी दो सदस्यों को चुनें और उनका सटीक रिश्ता व साझा पूर्वज जानें।',
+        personA: 'पहला सदस्य',
+        personB: 'दूसरा सदस्य',
+        shareWhatsApp: 'व्हाट्सएप शेयर',
+        findRishta: 'रिश्ता देखें',
+        addModalTitle: 'नया सदस्य जोड़ें / सुझाव दें',
+        addModalSub: 'इस प्रीव्यू में लोकली सेव होगा • तुरंत ट्री में दिखेगा',
+        fullNameLabel: 'पूरा नाम *',
+        fatherLabel: 'पिता का नाम (ट्री से चुनें) *',
+        thokLabel: 'थोक / खानदान',
+        statusLabel: 'स्थिति',
+        yearsLabel: 'जन्म / जीवन वर्ष (वैकल्पिक)',
+        detailsLabel: 'पेशा / अन्य विवरण',
+        cancel: 'रद्द करें',
+        saveMember: 'ट्री में जोड़ें',
+        viewInTree: 'ट्री में देखें',
+        searchPlaceholder: 'नाम, पिता का नाम या थोक से खोजें...',
+      }
+    };
+
+    /* ============================================================
+       3. APP STATE
+       ============================================================ */
+    let members = [];
+    let currentLang = 'en';
+    let currentTab = 'tree';
+    let collapsedIds = new Set(); // Node IDs whose children are collapsed
+    let highlightedNodeId = null;
+
+    // SVG Camera state
+    let cam = { x: 0, y: 0, scale: 1 };
+    let layoutNodes = []; // { member, x, y, hasChildren, isCollapsed }
+    let layoutBounds = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+
+    // Node dimensions
+    const NODE_W = 216;
+    const NODE_H = 88;
+    const H_GAP = 30;
+    const V_GAP = 76;
+
+    const THOK_COLORS = {
+      'Kanhai Mool': '#C9A227',
+      'Chaudhary Panna': '#1B4332',
+      'Nambardar Thok': '#2D6A4F',
+      'Master Ji Khandan': '#8C6239',
+    };
+
+    function getThokColor(thok) {
+      return THOK_COLORS[thok] || '#2D6A4F';
+    }
+
+    function loadMembers() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            members = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      members = [...INITIAL_MEMBERS];
+    }
+
+    function saveMembers() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+      } catch (e) {}
+    }
+
+    function getMemberById(id) {
+      return members.find(m => m.id === id) || null;
+    }
+
+    function getChildren(id) {
+      return members.filter(m => m.fatherId === id);
+    }
+
+    function getInitials(name) {
+      const parts = name.replace(/^(Baba|Chaudhary|Nambardar|Master|Subedar|Dr\.|Adv\.|Capt\.)\s+/i, '').trim().split(/\s+/);
+      return parts.slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'KV';
+    }
+
+    /* ============================================================
+       4. TOAST NOTIFICATION
+       ============================================================ */
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    /* ============================================================
+       5. NAVIGATION, LANGUAGE & ACCESSIBILITY
+       ============================================================ */
+    function switchTab(tab) {
+      currentTab = tab;
+      ['tree', 'list', 'rishta'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-white text-forest shadow';
+        } else {
+          btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-white/10 text-white/90 hover:bg-white/20';
+        }
+      });
+
+      if (tab === 'tree') {
+        renderTree();
+      } else if (tab === 'list') {
+        populateFilters();
+        renderMemberList();
+      } else if (tab === 'rishta') {
+        populateRishtaSelectors();
+        calculateRishta();
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      applyTranslations();
+      showToast(currentLang === 'hi' ? 'भाषा हिन्दी में बदली गई' : 'Language switched to English');
+    }
+
+    function applyTranslations() {
+      const t = I18N[currentLang];
+      document.getElementById('brand-title').textContent = t.brandTitle;
+      document.getElementById('brand-subtitle').textContent = t.brandSubtitle;
+      document.getElementById('lang-label').textContent = t.langSwitch;
+      document.getElementById('search-input').placeholder = t.searchPlaceholder;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+
+      if (currentTab === 'list') renderMemberList();
+      if (currentTab === 'rishta') calculateRishta();
+    }
+
+    function toggleTextSize() {
+      const isLarge = document.documentElement.classList.toggle('large-text');
+      const btn = document.getElementById('btn-text-size');
+      btn.classList.toggle('bg-gold', isLarge);
+      btn.classList.toggle('text-forest', isLarge);
+      showToast(isLarge
+        ? (currentLang === 'hi' ? 'बड़ा टेक्स्ट चालू किया गया' : 'Bada Text (Elder Mode) Enabled')
+        : (currentLang === 'hi' ? 'सामान्य टेक्स्ट चालू' : 'Normal Text Restored'));
+    }
+
+    /* ============================================================
+       6. TREE LAYOUT & SVG RENDERER
+       ============================================================ */
+    function computeTreeLayout() {
+      layoutNodes = [];
+      const roots = members.filter(m => !m.fatherId);
+      if (roots.length === 0) return;
+
+      // Step 1: Compute subtree widths
+      const widthMap = new Map();
+      function calcWidth(member) {
+        const kids = getChildren(member.id);
+        if (kids.length === 0 || collapsedIds.has(member.id)) {
+          widthMap.set(member.id, NODE_W);
+          return NODE_W;
+        }
+        let total = 0;
+        kids.forEach((k, idx) => {
+          total += calcWidth(k);
+          if (idx > 0) total += H_GAP;
+        });
+        const w = Math.max(NODE_W, total);
+        widthMap.set(member.id, w);
+        return w;
+      }
+
+      roots.forEach(r => calcWidth(r));
+
+      // Step 2: Assign (x, y) coordinates
+      function assignPos(member, startX, depth) {
+        const subW = widthMap.get(member.id);
+        const cx = startX + subW / 2;
+        const y = depth * (NODE_H + V_GAP);
+        const kids = getChildren(member.id);
+        const isCollapsed = collapsedIds.has(member.id);
+
+        layoutNodes.push({
+          member,
+          x: cx - NODE_W / 2,
+          y,
+          cx,
+          hasChildren: kids.length > 0,
+          isCollapsed,
+          childCount: kids.length,
+        });
+
+        if (kids.length > 0 && !isCollapsed) {
+          let curX = startX;
+          let kidsTotalW = kids.reduce((acc, k, idx) => acc + widthMap.get(k.id) + (idx > 0 ? H_GAP : 0), 0);
+          if (kidsTotalW < subW) {
+            curX += (subW - kidsTotalW) / 2;
+          }
+          kids.forEach(k => {
+            assignPos(k, curX, depth + 1);
+            curX += widthMap.get(k.id) + H_GAP;
+          });
+        }
+      }
+
+      let offsetX = 0;
+      roots.forEach(r => {
+        assignPos(r, offsetX, 0);
+        offsetX += widthMap.get(r.id) + H_GAP * 2;
+      });
+
+      // Compute bounds
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      layoutNodes.forEach(n => {
+        if (n.x < minX) minX = n.x;
+        if (n.x + NODE_W > maxX) maxX = n.x + NODE_W;
+        if (n.y < minY) minY = n.y;
+        if (n.y + NODE_H + 18 > maxY) maxY = n.y + NODE_H + 18;
+      });
+      layoutBounds = { minX, maxX, minY, maxY };
+    }
+
+    function escapeXml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function truncateText(str, maxLen) {
+      if (!str) return '';
+      return str.length > maxLen ? str.slice(0, maxLen - 1) + '…' : str;
+    }
+
+    function renderTree() {
+      computeTreeLayout();
+      const posMap = new Map(layoutNodes.map(n => [n.member.id, n]));
+
+      const linksGroup = document.getElementById('tree-links');
+      const nodesGroup = document.getElementById('tree-nodes');
+
+      // 1. Render curved Bezier connectors
+      let linksHtml = '';
+      layoutNodes.forEach(n => {
+        if (n.member.fatherId && posMap.has(n.member.fatherId)) {
+          const p = posMap.get(n.member.fatherId);
+          const x1 = p.cx;
+          const y1 = p.y + NODE_H;
+          const x2 = n.cx;
+          const y2 = n.y;
+          const midY = (y1 + y2) / 2;
+          linksHtml += `<path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}" fill="none" stroke="#C9A227" stroke-width="2.2" stroke-opacity="0.75" />`;
+        }
+      });
+      linksGroup.innerHTML = linksHtml;
+
+      // 2. Render Node Cards
+      let nodesHtml = '';
+      layoutNodes.forEach(n => {
+        const m = n.member;
+        const accent = getThokColor(m.thok);
+        const isLiving = m.status === 'Living';
+        const isHighlighted = highlightedNodeId === m.id;
+
+        nodesHtml += `
+          <g class="tree-node-group" transform="translate(${n.x}, ${n.y})" onclick="openDetailDrawer('${m.id}')">
+            ${isHighlighted ? `<rect x="-6" y="-6" width="${NODE_W + 12}" height="${NODE_H + 12}" rx="18" fill="none" stroke="#C9A227" class="node-highlight-ring" />` : ''}
+            <rect class="node-card-bg" x="0" y="0" width="${NODE_W}" height="${NODE_H}" rx="14" fill="#FFFFFF" stroke="#E5DFD2" stroke-width="1.4" filter="url(#cardShadow)" />
+            <!-- Top Thok Accent Bar -->
+            <path d="M 14 0 H ${NODE_W - 14} A 14 14 0 0 1 ${NODE_W} 14 V 6 H 0 V 14 A 14 14 0 0 1 14 0 Z" fill="${accent}" />
+            
+            <!-- Gen Badge -->
+            <rect x="12" y="14" width="44" height="18" rx="6" fill="#F4EBD0" />
+            <text x="34" y="26.5" text-anchor="middle" font-size="10" font-weight="700" fill="#1B4332">Gen ${m.generation}</text>
+
+            <!-- Status Dot + Label -->
+            <circle cx="${NODE_W - 56}" cy="23" r="4" fill="${isLiving ? '#10B981' : '#C9A227'}" />
+            <text x="${NODE_W - 48}" y="26.5" font-size="10" font-weight="600" fill="#6B7280">${isLiving ? 'Living' : 'Late'}</text>
+
+            <!-- Member Name -->
+            <text x="12" y="52" font-size="14" font-weight="700" fill="#1B4332">${escapeXml(truncateText(m.name, 22))}</text>
+
+            <!-- Thok & Years -->
+            <text x="12" y="72" font-size="11" font-weight="500" fill="#6B7280">${escapeXml(truncateText(m.thok, 24))}</text>
+            ${m.isLocal ? `<rect x="${NODE_W - 44}" y="61" width="32" height="15" rx="5" fill="#10B981"/><text x="${NODE_W - 28}" y="71.5" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF">NEW</text>` : ''}
+
+            <!-- Expand / Collapse Button -->
+            ${n.hasChildren ? `
+              <g transform="translate(${NODE_W / 2}, ${NODE_H})" onclick="event.stopPropagation(); toggleNodeCollapse('${m.id}')" style="cursor:pointer;">
+                <circle r="12" fill="${n.isCollapsed ? '#1B4332' : '#FFFFFF'}" stroke="#1B4332" stroke-width="1.8" />
+                <text y="4.5" text-anchor="middle" font-size="14" font-weight="700" fill="${n.isCollapsed ? '#F4EBD0' : '#1B4332'}">${n.isCollapsed ? '+' : '−'}</text>
+              </g>
+            ` : ''}
+          </g>
+        `;
+      });
+      nodesGroup.innerHTML = nodesHtml;
+      updateCameraTransform();
+      document.getElementById('member-count-badge').textContent = members.length;
+    }
+
+    function toggleNodeCollapse(id) {
+      if (collapsedIds.has(id)) collapsedIds.delete(id);
+      else collapsedIds.add(id);
+      renderTree();
+    }
+
+    function expandAll() {
+      collapsedIds.clear();
+      renderTree();
+      fitTreeToScreen(true);
+    }
+
+    function collapseToGen2() {
+      collapsedIds.clear();
+      members.forEach(m => {
+        if (m.generation >= 2 && getChildren(m.id).length > 0) {
+          collapsedIds.add(m.id);
+        }
+      });
+      renderTree();
+      fitTreeToScreen(true);
+    }
+
+    /* ============================================================
+       7. SMOOTH PAN, ZOOM & FOCUS ENGINE (MOUSE + TOUCH)
+       ============================================================ */
+    function updateCameraTransform() {
+      const g = document.getElementById('tree-camera');
+      g.setAttribute('transform', `translate(${cam.x}, ${cam.y}) scale(${cam.scale})`);
+    }
+
+    function fitTreeToScreen(animate = false) {
+      const vp = document.getElementById('tree-viewport');
+      const vw = vp.clientWidth || 800;
+      const vh = vp.clientHeight || 600;
+      const tw = (layoutBounds.maxX - layoutBounds.minX) || 400;
+      const th = (layoutBounds.maxY - layoutBounds.minY) || 300;
+
+      const pad = 48;
+      const targetScale = Math.min(1.05, Math.max(0.28, Math.min((vw - pad * 2) / tw, (vh - pad * 2) / th)));
+      const targetX = (vw - tw * targetScale) / 2 - layoutBounds.minX * targetScale;
+      const targetY = Math.max(36, (vh - th * targetScale) / 2 - layoutBounds.minY * targetScale);
+
+      if (animate) animateCameraTo(targetX, targetY, targetScale);
+      else {
+        cam = { x: targetX, y: targetY, scale: targetScale };
+        updateCameraTransform();
+      }
+    }
+
+    function zoomBy(factor) {
+      const vp = document.getElementById('tree-viewport');
+      const cx = vp.clientWidth / 2;
+      const cy = vp.clientHeight / 2;
+      const newScale = Math.min(2.2, Math.max(0.22, cam.scale * factor));
+      const ratio = newScale / cam.scale;
+      const nx = cx - (cx - cam.x) * ratio;
+      const ny = cy - (cy - cam.y) * ratio;
+      animateCameraTo(nx, ny, newScale, 180);
+    }
+
+    function animateCameraTo(tx, ty, ts, duration = 380) {
+      const start = { ...cam };
+      const startTime = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        cam.x = start.x + (tx - start.x) * ease;
+        cam.y = start.y + (ty - start.y) * ease;
+        cam.scale = start.scale + (ts - start.scale) * ease;
+        updateCameraTransform();
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function focusMemberInTree(id) {
+      // Expand all ancestors of id
+      let cur = getMemberById(id);
+      while (cur && cur.fatherId) {
+        collapsedIds.delete(cur.fatherId);
+        cur = getMemberById(cur.fatherId);
+      }
+      highlightedNodeId = id;
+      switchTab('tree');
+
+      const node = layoutNodes.find(n => n.member.id === id);
+      if (node) {
+        const vp = document.getElementById('tree-viewport');
+        const vw = vp.clientWidth || 800;
+        const vh = vp.clientHeight || 600;
+        const targetScale = 1.05;
+        const targetX = vw / 2 - node.cx * targetScale;
+        const targetY = vh / 2 - (node.y + NODE_H / 2) * targetScale;
+        animateCameraTo(targetX, targetY, targetScale, 500);
+      }
+    }
+
+    // Bind Mouse & Touch Pan/Zoom
+    (function setupPanZoom() {
+      const vp = document.getElementById('tree-viewport');
+      let isDragging = false;
+      let startX = 0, startY = 0;
+      let lastPinchDist = null;
+
+      vp.addEventListener('mousedown', e => {
+        if (e.target.closest('.tree-node-group')) return;
+        isDragging = true;
+        startX = e.clientX - cam.x;
+        startY = e.clientY - cam.y;
+      });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        cam.x = e.clientX - startX;
+        cam.y = e.clientY - startY;
+        updateCameraTransform();
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      vp.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = vp.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        const newScale = Math.min(2.2, Math.max(0.22, cam.scale * factor));
+        const ratio = newScale / cam.scale;
+        cam.x = mx - (mx - cam.x) * ratio;
+        cam.y = my - (my - cam.y) * ratio;
+        cam.scale = newScale;
+        updateCameraTransform();
+      }, { passive: false });
+
+      // Touch support (1-finger pan, 2-finger pinch zoom)
+      vp.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          startX = e.touches[0].clientX - cam.x;
+          startY = e.touches[0].clientY - cam.y;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          lastPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && isDragging) {
+          cam.x = e.touches[0].clientX - startX;
+          cam.y = e.touches[0].clientY - startY;
+          updateCameraTransform();
+        } else if (e.touches.length === 2 && lastPinchDist) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const factor = dist / lastPinchDist;
+          lastPinchDist = dist;
+          const rect = vp.getBoundingClientRect();
+          const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+          const my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+          const newScale = Math.min(2.2, Math.max(0.22, cam.scale * factor));
+          const ratio = newScale / cam.scale;
+          cam.x = mx - (mx - cam.x) * ratio;
+          cam.y = my - (my - cam.y) * ratio;
+          cam.scale = newScale;
+          updateCameraTransform();
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchend', () => {
+        isDragging = false;
+        lastPinchDist = null;
+      });
+    })();
+
+    /* ============================================================
+       8. ONE-CLICK HD POSTER DOWNLOAD (PURE SVG -> 2x PNG)
+       ============================================================ */
+    function downloadHDPoster() {
+      showToast(currentLang === 'hi' ? 'HD पोस्टर तैयार हो रहा है...' : 'Generating Print-Ready HD Poster...');
+
+      const padX = 90;
+      const headerH = 150;
+      const footerH = 70;
+      const treeW = Math.max(900, layoutBounds.maxX - layoutBounds.minX);
+      const treeH = Math.max(500, layoutBounds.maxY - layoutBounds.minY);
+
+      const posterW = Math.ceil(treeW + padX * 2);
+      const posterH = Math.ceil(treeH + headerH + footerH + 40);
+      const offsetX = padX - layoutBounds.minX + (treeW - (layoutBounds.maxX - layoutBounds.minX)) / 2;
+      const offsetY = headerH + 20 - layoutBounds.minY;
+
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+      const linksContent = document.getElementById('tree-links').innerHTML;
+      const nodesContent = document.getElementById('tree-nodes').innerHTML;
+
+      const svgMarkup = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${posterW}" height="${posterH}" viewBox="0 0 ${posterW} ${posterH}" style="font-family: Inter, Arial, sans-serif;">
+          <defs>
+            <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="130%">
+              <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1B4332" flood-opacity="0.12" />
+            </filter>
+          </defs>
+          <!-- Ivory Background -->
+          <rect width="${posterW}" height="${posterH}" fill="#FAF8F5" />
+          <!-- Double Decorative Gold Border -->
+          <rect x="20" y="20" width="${posterW - 40}" height="${posterH - 40}" rx="18" fill="none" stroke="#C9A227" stroke-width="3.5" />
+          <rect x="30" y="30" width="${posterW - 60}" height="${posterH - 60}" rx="12" fill="none" stroke="#1B4332" stroke-width="1.2" stroke-opacity="0.4" />
+
+          <!-- Header Banner -->
+          <rect x="44" y="44" width="${posterW - 88}" height="96" rx="12" fill="#1B4332" />
+          <text x="${posterW / 2}" y="86" text-anchor="middle" font-size="32" font-weight="700" fill="#FFFFFF" font-family="Georgia, serif">
+            Kanhai Village Vanshavali — Gurugram
+          </text>
+          <text x="${posterW / 2}" y="118" text-anchor="middle" font-size="15" font-weight="500" fill="#F4EBD0">
+            Digital Heritage Family Tree  •  Total Members: ${members.length}  •  Exported on ${todayStr}
+          </text>
+
+          <!-- Tree Content -->
+          <g transform="translate(${offsetX}, ${offsetY})">
+            ${linksContent}
+            ${nodesContent}
+          </g>
+
+          <!-- Footer -->
+          <text x="${posterW / 2}" y="${posterH - 36}" text-anchor="middle" font-size="13" font-weight="600" fill="#6B7280">
+            Preserving the Heritage of Kanhai Village, Gurugram • Print-Ready HD Edition
+          </text>
+        </svg>
+      `;
+
+      const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+
+      img.onload = function () {
+        // 2x HD scale (clamped to safe browser canvas limit)
+        const maxDim = 7500;
+        let scale = 2;
+        if (posterW * scale > maxDim || posterH * scale > maxDim) {
+          scale = Math.min(maxDim / posterW, maxDim / posterH);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(posterW * scale);
+        canvas.height = Math.floor(posterH * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FAF8F5';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+
+        try {
+          const pngUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = pngUrl;
+          a.download = `Kanhai_Vanshavali_HD_${new Date().toISOString().slice(0, 10)}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast(currentLang === 'hi' ? 'HD पोस्टर डाउनलोड हो गया!' : 'HD Poster Downloaded Successfully!');
+        } catch (err) {
+          showToast('Export failed. Please try again.');
+        }
+      };
+
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        showToast('Could not render HD poster.');
+      };
+
+      img.src = url;
+    }
+
+    /* ============================================================
+       9. MEMBER DIRECTORY (FUZZY SEARCH + VOICE + FILTERS)
+       ============================================================ */
+    function levenshtein(a, b) {
+      if (a.length === 0) return b.length;
+      if (b.length === 0) return a.length;
+      const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          matrix[i][j] = b[i - 1] === a[j - 1]
+            ? matrix[i - 1][j - 1]
+            : Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function fuzzyMatch(query, text) {
+      const q = query.toLowerCase().trim();
+      if (!q) return true;
+      const t = (text || '').toLowerCase();
+      if (t.includes(q)) return true;
+
+      const qTokens = q.split(/\s+/);
+      const tWords = t.split(/\s+/);
+      return qTokens.every(qt => {
+        if (t.includes(qt)) return true;
+        const maxDist = qt.length >= 5 ? 2 : (qt.length >= 3 ? 1 : 0);
+        return tWords.some(tw => levenshtein(qt, tw.slice(0, qt.length + 1)) <= maxDist);
+      });
+    }
+
+    function populateFilters() {
+      const genSelect = document.getElementById('filter-gen');
+      const thokSelect = document.getElementById('filter-thok');
+      const curGen = genSelect.value;
+      const curThok = thokSelect.value;
+
+      const gens = [...new Set(members.map(m => m.generation))].sort((a, b) => a - b);
+      const thoks = [...new Set(members.map(m => m.thok))].sort();
+
+      genSelect.innerHTML = `<option value="all">${I18N[currentLang].allGenerations}</option>` +
+        gens.map(g => `<option value="${g}">Generation ${g}</option>`).join('');
+      thokSelect.innerHTML = `<option value="all">${I18N[currentLang].allThoks}</option>` +
+        thoks.map(th => `<option value="${escapeXml(th)}">${escapeXml(th)}</option>`).join('');
+
+      if ([...genSelect.options].some(o => o.value === curGen)) genSelect.value = curGen;
+      if ([...thokSelect.options].some(o => o.value === curThok)) thokSelect.value = curThok;
+    }
+
+    function clearFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-gen').value = 'all';
+      document.getElementById('filter-thok').value = 'all';
+      renderMemberList();
+    }
+
+    function renderMemberList() {
+      const query = document.getElementById('search-input').value;
+      const genFilter = document.getElementById('filter-gen').value;
+      const thokFilter = document.getElementById('filter-thok').value;
+
+      const filtered = members.filter(m => {
+        if (genFilter !== 'all' && String(m.generation) !== genFilter) return false;
+        if (thokFilter !== 'all' && m.thok !== thokFilter) return false;
+        const father = getMemberById(m.fatherId);
+        const searchable = `${m.name} ${father ? father.name : ''} ${m.thok} ${m.details}`;
+        return fuzzyMatch(query, searchable);
+      });
+
+      document.getElementById('list-result-count').textContent =
+        currentLang === 'hi'
+          ? `${filtered.length} सदस्य मिले`
+          : `Showing ${filtered.length} of ${members.length} members`;
+
+      const grid = document.getElementById('member-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-sand">
+            <p class="text-gray-500 font-medium">No matching members found. Try a different spelling or reset filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => {
+        const father = getMemberById(m.fatherId);
+        const isLiving = m.status === 'Living';
+        return `
+          <div class="bg-white rounded-2xl border border-sand shadow-sm hover:shadow-md transition p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-forest text-goldLight font-serif font-bold flex items-center justify-center shrink-0">
+                    ${getInitials(m.name)}
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-forest leading-snug cursor-pointer hover:underline" onclick="openDetailDrawer('${m.id}')">${escapeXml(m.name)}</h3>
+                    <p class="text-xs text-gray-500">${father ? `S/o ${escapeXml(father.name)}` : 'Founder Elder'}</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-goldLight text-forest text-[11px] font-bold shrink-0">Gen ${m.generation}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mb-2.5 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full bg-ivory border border-sand text-gray-700 font-medium">${escapeXml(m.thok)}</span>
+                <span class="inline-flex items-center gap-1 font-medium ${isLiving ? 'text-emerald-700' : 'text-amber-700'}">
+                  <span class="w-2 h-2 rounded-full ${isLiving ? 'bg-emerald-500' : 'bg-gold'}"></span>
+                  ${isLiving ? I18N[currentLang].living : I18N[currentLang].late}
+                </span>
+              </div>
+              <p class="text-xs text-gray-600 line-clamp-2 mb-4">${escapeXml(m.details || 'Kanhai Village Member')}</p>
+            </div>
+
+            <div class="pt-3 border-t border-sand/70 flex items-center justify-between gap-2">
+              <button onclick="openDetailDrawer('${m.id}')" class="text-xs font-semibold text-gray-600 hover:text-forest transition">Details →</button>
+              <button onclick="focusMemberInTree('${m.id}')" class="px-3 py-1.5 rounded-lg bg-forest/10 hover:bg-forest hover:text-white text-forest text-xs font-semibold transition flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                <span>${I18N[currentLang].viewInTree}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startVoiceSearch() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast(currentLang === 'hi' ? 'इस ब्राउज़र में वॉइस सर्च उपलब्ध नहीं है' : 'Voice search is not supported in this browser.');
+        return;
+      }
+      const btn = document.getElementById('btn-voice');
+      const rec = new SpeechRec();
+      rec.lang = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.interimResults = false;
+
+      btn.classList.add('mic-listening');
+      showToast(currentLang === 'hi' ? 'बोलिए... सुन रहा हूँ' : 'Listening... Speak a name');
+
+      rec.onresult = e => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('search-input').value = transcript;
+        renderMemberList();
+        showToast(`Searched: "${transcript}"`);
+      };
+      rec.onerror = () => showToast('Could not hear clearly. Please try again.');
+      rec.onend = () => btn.classList.remove('mic-listening');
+      rec.start();
+    }
+
+    /* ============================================================
+       10. RISHTA FINDER (LCA GRAPH ALGORITHM)
+       ============================================================ */
+    function populateRishtaSelectors(preselectA = null) {
+      const selA = document.getElementById('rishta-person-a');
+      const selB = document.getElementById('rishta-person-b');
+      const prevA = preselectA || selA.value || 'KAN-013';
+      const prevB = selB.value || 'KAN-018';
+
+      const opts = members.map(m =>
+        `<option value="${m.id}">${escapeXml(m.name)} (Gen ${m.generation} • ${escapeXml(m.thok)})</option>`
+      ).join('');
+
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = members.some(m => m.id === prevA) ? prevA : members[0].id;
+      selB.value = members.some(m => m.id === prevB) ? prevB : (members[1]?.id || members[0].id);
+    }
+
+    function getAncestorChain(id) {
+      const chain = [];
+      let cur = getMemberById(id);
+      const visited = new Set();
+      while (cur && !visited.has(cur.id)) {
+        visited.add(cur.id);
+        chain.push(cur);
+        cur = getMemberById(cur.fatherId);
+      }
+      return chain; // [member, father, grandfather, ..., root]
+    }
+
+    function describeRelationship(dA, dB) {
+      if (dA === 0 && dB === 0) return { en: 'Same Person', hi: 'एक ही व्यक्ति' };
+      if (dA === 1 && dB === 0) return { en: 'Child → Father (Putra/Putri – Pita)', hi: 'संतान → पिता' };
+      if (dA === 0 && dB === 1) return { en: 'Father → Child (Pita – Putra/Putri)', hi: 'पिता → संतान' };
+      if (dA === 2 && dB === 0) return { en: 'Grandchild → Grandfather (Pota/Poti – Dada)', hi: 'पोता/पोती → दादा' };
+      if (dA === 0 && dB === 2) return { en: 'Grandfather → Grandchild (Dada – Pota/Poti)', hi: 'दादा → पोता/पोती' };
+      if (dA === 3 && dB === 0) return { en: 'Great-Grandchild → Great-Grandfather (Parpota – Pardada)', hi: 'परपोता → परदादा' };
+      if (dA === 0 && dB === 3) return { en: 'Great-Grandfather → Great-Grandchild (Pardada – Parpota)', hi: 'परदादा → परपोता' };
+      if (dA === 1 && dB === 1) return { en: 'Real Siblings (Sage Bhai / Behan)', hi: 'सगे भाई / बहन' };
+      if (dA === 2 && dB === 1) return { en: 'Nephew/Niece → Uncle (Bhatija/Bhatiji – Chacha/Tau)', hi: 'भतीजा/भतीजी → चाचा/ताऊ' };
+      if (dA === 1 && dB === 2) return { en: 'Uncle → Nephew/Niece (Chacha/Tau – Bhatija/Bhatiji)', hi: 'चाचा/ताऊ → भतीजा/भतीजी' };
+      if (dA === 2 && dB === 2) return { en: 'First Cousins (Chachere / Tau ke Bhai-Behan)', hi: 'चचेरे / ताऊ के भाई-बहन' };
+      if (dA === 3 && dB === 1) return { en: 'Grand-Nephew → Grand-Uncle (Pota – Chacha/Tau Dada)', hi: 'पोता → दादा (चचेरे)' };
+      if (dA === 1 && dB === 3) return { en: 'Grand-Uncle → Grand-Nephew (Chacha/Tau Dada – Pota)', hi: 'दादा (चचेरे) → पोता' };
+      if (dA === 3 && dB === 2) return { en: 'Cousin-Nephew → Cousin-Uncle (Bhatija – Chacha/Tau)', hi: 'भतीजा → चाचा/ताऊ (परिवार)' };
+      if (dA === 2 && dB === 3) return { en: 'Cousin-Uncle → Cousin-Nephew (Chacha/Tau – Bhatija)', hi: 'चाचा/ताऊ (परिवार) → भतीजा' };
+      if (dA === 3 && dB === 3) return { en: 'Second Cousins (Khandan ke Bhai-Behan)', hi: 'खानदान के भाई-बहन (2nd Cousins)' };
+      const diff = Math.abs(dA - dB);
+      return {
+        en: `Extended Family (${diff === 0 ? 'Same Generation' : diff + ' Gen Gap'})`,
+        hi: `विस्तारित परिवार (${diff === 0 ? 'समान पीढ़ी' : diff + ' पीढ़ी का अंतर'})`
+      };
+    }
+
+    function calculateRishta() {
+      const idA = document.getElementById('rishta-person-a').value;
+      const idB = document.getElementById('rishta-person-b').value;
+      const box = document.getElementById('rishta-result');
+      if (!idA || !idB) return;
+
+      const chainA = getAncestorChain(idA);
+      const chainB = getAncestorChain(idB);
+      const setB = new Map(chainB.map((m, idx) => [m.id, idx]));
+
+      let lca = null, dA = -1, dB = -1;
+      for (let i = 0; i < chainA.length; i++) {
+        if (setB.has(chainA[i].id)) {
+          lca = chainA[i];
+          dA = i;
+          dB = setB.get(chainA[i].id);
+          break;
+        }
+      }
+
+      if (!lca) {
+        box.innerHTML = `<p class="text-center text-gray-600 font-medium">No common ancestor found in the current tree.</p>`;
+        return;
+      }
+
+      const rel = describeRelationship(dA, dB);
+      const pathA = chainA.slice(0, dA + 1).reverse();
+      const pathB = chainB.slice(0, dB + 1).reverse();
+
+      box.innerHTML = `
+        <div class="text-center mb-5">
+          <div class="inline-block px-3 py-1 rounded-full bg-forest text-goldLight text-xs font-bold mb-2">
+            Common Ancestor: ${escapeXml(lca.name)} (Gen ${lca.generation})
+          </div>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-forest">${escapeXml(rel.en)}</h3>
+          <p class="text-sm font-semibold text-emeraldDeep mt-0.5">${escapeXml(rel.hi)}</p>
+          <p class="text-xs text-gray-500 mt-1">Generation Difference: ${Math.abs(dA - dB)} • Steps to Common Ancestor: ${dA} & ${dB}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-sand">
+          <div class="bg-white rounded-xl p-3.5 border border-sand">
+            <p class="text-[11px] font-bold uppercase text-gray-400 mb-2">Lineage Path 1</p>
+            <div class="space-y-1.5">
+              ${pathA.map((m, idx) => `
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="w-5 h-5 rounded-full ${idx === 0 ? 'bg-gold text-forest' : 'bg-forest/10 text-forest'} font-bold flex items-center justify-center text-[10px]">${m.generation}</span>
+                  <span class="${idx === pathA.length - 1 ? 'font-bold text-forest' : 'text-gray-700'}">${escapeXml(m.name)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-3.5 border border-sand">
+            <p class="text-[11px] font-bold uppercase text-gray-400 mb-2">Lineage Path 2</p>
+            <div class="space-y-1.5">
+              ${pathB.map((m, idx) => `
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="w-5 h-5 rounded-full ${idx === 0 ? 'bg-gold text-forest' : 'bg-forest/10 text-forest'} font-bold flex items-center justify-center text-[10px]">${m.generation}</span>
+                  <span class="${idx === pathB.length - 1 ? 'font-bold text-forest' : 'text-gray-700'}">${escapeXml(m.name)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       11. DETAIL DRAWER & WHATSAPP SHARE
+       ============================================================ */
+    function openDetailDrawer(id) {
+      const m = getMemberById(id);
+      if (!m) return;
+
+      const father = getMemberById(m.fatherId);
+      const kids = getChildren(m.id);
+
+      document.getElementById('drawer-avatar').textContent = getInitials(m.name);
+      document.getElementById('drawer-name').textContent = m.name;
+      document.getElementById('drawer-thok').textContent = m.thok;
+      document.getElementById('drawer-gen-badge').textContent = `Generation ${m.generation}`;
+      document.getElementById('drawer-status-badge').textContent = m.status === 'Living' ? '● Living' : '✦ Late (Swargiya)';
+
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-ivory border border-sand">
+            <p class="text-[11px] uppercase font-bold text-gray-400">Life Years</p>
+            <p class="font-semibold text-gray-800 mt-0.5">${escapeXml(m.years || 'Not specified')}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-ivory border border-sand">
+            <p class="text-[11px] uppercase font-bold text-gray-400">Member ID</p>
+            <p class="font-semibold text-gray-800 mt-0.5">${escapeXml(m.id)}</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-ivory border border-sand">
+          <p class="text-[11px] uppercase font-bold text-gray-400 mb-1">Father's Name</p>
+          ${father
+            ? `<button onclick="openDetailDrawer('${father.id}')" class="font-bold text-forest hover:underline flex items-center gap-1">${escapeXml(father.name)} <span class="text-xs text-emeraldDeep">→</span></button>`
+            : `<p class="font-semibold text-gray-700">Founder Elder (Generation 1)</p>`
+          }
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-ivory border border-sand">
+          <p class="text-[11px] uppercase font-bold text-gray-400 mb-1">Occupation & Details</p>
+          <p class="text-gray-700 leading-relaxed">${escapeXml(m.details || 'No additional details added yet.')}</p>
+        </div>
+
+        ${kids.length > 0 ? `
+          <div class="p-3.5 rounded-xl bg-ivory border border-sand">
+            <p class="text-[11px] uppercase font-bold text-gray-400 mb-2">Children (${kids.length})</p>
+            <div class="flex flex-wrap gap-2">
+              ${kids.map(k => `
+                <button onclick="openDetailDrawer('${k.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-sand hover:border-forest text-xs font-semibold text-forest transition">
+                  ${escapeXml(k.name)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      `;
+
+      // Bind Actions
+      document.getElementById('btn-drawer-whatsapp').onclick = () => {
+        const shareText = `🌳 *Kanhai Village Vanshavali*\n👤 Name: ${m.name}\n👴 Father: ${father ? father.name : 'Founder'}\n🏡 Thok: ${m.thok} (Gen ${m.generation})\n📝 ${m.details || ''}`;
+        copyTextFallback(shareText);
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+        showToast('WhatsApp share opened & text copied!');
+      };
+
+      document.getElementById('btn-drawer-rishta').onclick = () => {
+        closeDetailDrawer();
+        switchTab('rishta');
+        populateRishtaSelectors(m.id);
+        calculateRishta();
+      };
+
+      const drawer = document.getElementById('detail-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const panel = document.getElementById('drawer-panel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full', 'sm:translate-x-full');
+      });
+    }
+
+    function closeDetailDrawer() {
+      const drawer = document.getElementById('detail-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      const panel = document.getElementById('drawer-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full', 'sm:translate-x-full');
+      setTimeout(() => drawer.classList.add('hidden'), 260);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* ============================================================
+       12. ADD / SUGGEST MEMBER MODAL
+       ============================================================ */
+    function openAddModal() {
+      const fatherSel = document.getElementById('input-father');
+      fatherSel.innerHTML = members.map(m =>
+        `<option value="${m.id}">${escapeXml(m.name)} (Gen ${m.generation} • ${escapeXml(m.thok)})</option>`
+      ).join('');
+      const modal = document.getElementById('add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddModal() {
+      const modal = document.getElementById('add-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('add-member-form').reset();
+    }
+
+    function handleAddMember(e) {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value.trim();
+      const fatherId = document.getElementById('input-father').value;
+      const father = getMemberById(fatherId);
+      const thok = document.getElementById('input-thok').value.trim() || (father ? father.thok : 'Kanhai Mool');
+      const status = document.getElementById('input-status').value;
+      const years = document.getElementById('input-years').value.trim();
+      const details = document.getElementById('input-details').value.trim();
+
+      const newMember = {
+        id: 'KAN-' + String(members.length + 1).padStart(3, '0'),
+        name,
+        fatherId,
+        generation: father ? father.generation + 1 : 1,
+        thok,
+        status,
+        years: years || (status === 'Living' ? 'Present' : ''),
+        details: details || 'Added via Kanhai Vanshavali community suggestion.',
+        isLocal: true,
+      };
+
+      members.push(newMember);
+      saveMembers();
+      closeAddModal();
+      showToast(`${name} added to Kanhai Vanshavali!`);
+      focusMemberInTree(newMember.id);
+    }
+
+    /* ============================================================
+       13. INITIALIZATION
+       ============================================================ */
+    window.addEventListener('load', () => {
+      loadMembers();
+      renderTree();
+      fitTreeToScreen(false);
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentTab === 'tree') fitTreeToScreen(false);
+    });
+  </script>
+</body>
+</html>
