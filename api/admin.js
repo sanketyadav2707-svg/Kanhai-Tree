@@ -109,6 +109,20 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true });
       }
 
+      if (body.action === 'delete_batch') {
+        const ids = Array.isArray(body.ids)
+          ? body.ids.map(x => String(x || '').trim().toUpperCase()).filter(Boolean)
+          : [];
+        if (!ids.length) return res.status(400).json({ ok: false, error: 'IDs array required' });
+        const inList = ids.map(id => `"${id.replace(/"/g, '')}"`).join(',');
+        const r = await fetch(`${supabaseUrl}/rest/v1/members?id=in.(${encodeURIComponent(inList)})`, {
+          method: 'DELETE',
+          headers: dbHeaders
+        });
+        if (!r.ok) return res.status(400).json({ ok: false, error: await r.text() });
+        return res.status(200).json({ ok: true, deleted: ids.length });
+      }
+
       return res.status(400).json({ ok: false, error: 'Unknown action' });
     }
 
