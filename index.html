@@ -991,6 +991,117 @@
     .adm-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     .adm-table th, .adm-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     .adm-table th { background: var(--bg-subtle); color: var(--emerald); font-weight: 800; }
+
+    /* ==================== STEALTH ADMIN VISUAL EDITOR (ONLY VISIBLE TO ADMIN) ==================== */
+    .admin-edit-bar {
+      display: none;
+      position: fixed;
+      top: calc(var(--header-h) + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 42;
+      background: #0f4c3a;
+      color: #ffffff;
+      border: 1.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 5px 8px 5px 14px;
+      box-shadow: var(--shadow-md);
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      max-width: 94vw;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+    body.admin-mode .admin-edit-bar { display: flex; }
+
+    .aeb-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+    .aeb-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .aeb-btn.gold { background: var(--gold); color: #0b1412; }
+    .aeb-btn.danger { background: #dc2626; color: #ffffff; }
+
+    .node-admin-bar {
+      display: none;
+      position: absolute;
+      top: -13px;
+      right: 4px;
+      background: var(--bg-surface);
+      border: 1.2px solid var(--gold);
+      border-radius: 8px;
+      padding: 1px 3px;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+      z-index: 12;
+      align-items: center;
+    }
+    body.admin-mode .node-admin-bar { display: flex; }
+
+    .nab-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--emerald);
+      transition: background 0.14s, color 0.14s;
+    }
+    .nab-btn:hover { background: var(--emerald-soft); }
+    .nab-btn.drag-handle { cursor: grab; color: var(--gold); font-size: 0.78rem; touch-action: none; }
+    .nab-btn.drag-handle:active { cursor: grabbing; }
+    .nab-btn.del { color: #dc2626; }
+    .nab-btn.del:hover { background: rgba(220, 38, 38, 0.12); }
+
+    .t-node.dragging-source {
+      opacity: 0.35;
+      border-style: dashed;
+      border-color: var(--gold);
+    }
+    .t-node.drop-target {
+      border: 2.5px solid #10b981 !important;
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.28), var(--shadow-md) !important;
+      transform: scale(1.06) !important;
+      z-index: 20 !important;
+    }
+    .t-node.drop-invalid {
+      border: 2.5px solid #dc2626 !important;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22) !important;
+    }
+
+    .drag-ghost {
+      display: none;
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      background: #0f4c3a;
+      color: #ffffff;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-width: 150px;
+      transform: translate(-50%, -120%);
+    }
+    .drag-ghost.active { display: block; }
+    .drag-ghost-sub {
+      font-size: 0.68rem;
+      color: #fbf3de;
+      margin-top: 2px;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -1027,6 +1138,16 @@
         <button class="tool-btn desktop-only-btn" style="background:var(--gold);border-color:var(--gold);color:#0b1412;" onclick="openSuggestModal()">✏️ <span data-i18n="btnSuggest">Update / Query</span></button>
       </div>
     </header>
+
+    <!-- FLOATING ADMIN EDIT BAR (ONLY VISIBLE WHEN ADMIN IS LOGGED IN) -->
+    <div id="admin-edit-bar" class="admin-edit-bar">
+      <span>🛠️ Admin Edit Mode</span>
+      <span style="opacity:0.5;">|</span>
+      <span style="font-weight:500;color:#fbf3de;">Drag ⋮⋮ onto any card to move branch</span>
+      <button type="button" class="aeb-btn gold" onclick="openQuickMemberModal('add', 'K001')">+ Add Member</button>
+      <button type="button" class="aeb-btn" onclick="openAdminModal()">📋 Table / Backup</button>
+      <button type="button" class="aeb-btn danger" onclick="logoutAdmin()">Exit</button>
+    </div>
 
     <!-- ==================== MAIN WORKSPACE ==================== -->
     <main class="main-area">
@@ -1371,6 +1492,87 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- ==================== QUICK ADD / EDIT MEMBER MODAL (ADMIN ONLY) ==================== -->
+  <div id="quick-member-modal" class="modal-wrap" onclick="if(event.target===this) closeQuickMemberModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="qm-title" style="font-family:var(--font-serif);font-size:1.05rem;">Add New Member</h3>
+          <p id="qm-sub" style="font-size:0.72rem;color:#fbf3de;">Tree updates & saves automatically</p>
+        </div>
+        <button class="close-circle" style="position:static;" onclick="closeQuickMemberModal()">✕</button>
+      </div>
+      <form id="qm-form" class="modal-body" onsubmit="saveQuickMember(event)">
+        <input type="hidden" id="qm-edit-id" />
+        <div class="form-row-2">
+          <div>
+            <label class="field-label">Full Name (English) *</label>
+            <input id="qm-name-en" class="field-input" required placeholder="e.g. Aarav" />
+          </div>
+          <div>
+            <label class="field-label">पूरा नाम (हिन्दी)</label>
+            <input id="qm-name-hi" class="field-input" placeholder="उदा. आरव" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="field-label">Father (Parent in Tree)</label>
+            <select id="qm-father" class="field-select"></select>
+          </div>
+          <div>
+            <label class="field-label">Status</label>
+            <select id="qm-status" class="field-select">
+              <option value="Living">Living (जीवित)</option>
+              <option value="Late">Swargiya (स्वर्गीय)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="field-label">Branch / Thok (English)</label>
+            <input id="qm-thok" class="field-input" placeholder="Auto-filled from Father" />
+          </div>
+          <div>
+            <label class="field-label">शाखा / थोक (हिन्दी)</label>
+            <input id="qm-thok-hi" class="field-input" placeholder="पिता की शाखा से अपने आप" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Details / Notes (English)</label>
+          <input id="qm-details-en" class="field-input" placeholder="e.g. Son of Rajesh, Gurugram" />
+        </div>
+        <div>
+          <label class="field-label">विवरण (हिन्दी - Optional)</label>
+          <input id="qm-details-hi" class="field-input" placeholder="उदा. राजेश के पुत्र" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button type="button" class="btn-secondary" onclick="closeQuickMemberModal()">Cancel</button>
+          <button type="submit" id="qm-save-btn" class="btn-primary">💾 Save to Tree</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DELETE CONFIRMATION MODAL (ADMIN ONLY) ==================== -->
+  <div id="delete-confirm-modal" class="modal-wrap" onclick="if(event.target===this) closeDeleteConfirm()">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head" style="background:#991b1b;">
+        <h3 style="font-family:var(--font-serif);font-size:1.02rem;">🗑 Delete Member / Branch</h3>
+        <button class="close-circle" style="position:static;" onclick="closeDeleteConfirm()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="del-confirm-msg" style="font-size:0.84rem;line-height:1.45;"></p>
+        <div id="del-confirm-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING DRAG GHOST -->
+  <div id="drag-ghost" class="drag-ghost">
+    <div id="drag-ghost-name">Moving Member</div>
+    <div id="drag-ghost-sub" class="drag-ghost-sub">Drop onto new Father's card</div>
   </div>
 
   <!-- TOAST -->
@@ -2185,8 +2387,15 @@
 
         html += `
           <div class="${cls}"
+               data-id="${m.id}"
                style="left:${n.x}px;top:${n.y}px;--branch-color:${bTheme.color};--branch-soft:${bTheme.soft};"
                onclick="onNodeTap('${m.id}')">
+            <div class="node-admin-bar" onclick="event.stopPropagation()">
+              ${m.generation > 1 ? `<button type="button" class="nab-btn drag-handle" onpointerdown="startNodeDrag(event, '${m.id}')" title="Drag to move under another member">⋮⋮</button>` : ''}
+              <button type="button" class="nab-btn" onclick="openQuickMemberModal('add', '${m.id}')" title="Add Child under ${esc(m.full_name)}">+</button>
+              <button type="button" class="nab-btn" onclick="openQuickMemberModal('edit', '${m.id}')" title="Edit ${esc(m.full_name)}">✎</button>
+              ${m.generation > 1 ? `<button type="button" class="nab-btn del" onclick="openDeleteConfirm('${m.id}')" title="Delete ${esc(m.full_name)}">🗑</button>` : ''}
+            </div>
             <div class="t-avatar">${avatarTxt}</div>
             <div class="t-node-main">
               <div class="t-node-top">
@@ -2365,7 +2574,7 @@
       }
 
       vp.addEventListener('pointerdown', e => {
-        if (e.target.closest('.tree-top-bar') || e.target.closest('.tree-controls') || e.target.closest('.tree-bottom-left') || e.target.closest('.expand-pill')) return;
+        if (e.target.closest('.tree-top-bar') || e.target.closest('.tree-controls') || e.target.closest('.tree-bottom-left') || e.target.closest('.expand-pill') || e.target.closest('.node-admin-bar')) return;
         stopAnimations();
         state.wasDragging = false;
         ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2667,6 +2876,16 @@
             <div class="field-label">${esc(I18N[state.lang].children)} (${kids.length})</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
               ${kids.map(k => `<button class="chip-btn" onclick="openInspector('${k.id}')">${esc(getName(k))}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+        ${state.adminUnlocked ? `
+          <div class="insp-box" style="border-color:var(--gold);background:var(--gold-soft);">
+            <div class="field-label" style="color:var(--emerald);">🛠️ Admin Quick Actions</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              <button class="btn-primary" style="padding:6px 10px;font-size:0.74rem;" onclick="closeInspector(); openQuickMemberModal('add', '${m.id}')">+ Add Child</button>
+              <button class="btn-secondary" style="padding:6px 10px;font-size:0.74rem;" onclick="closeInspector(); openQuickMemberModal('edit', '${m.id}')">✎ Edit</button>
+              ${m.generation > 1 ? `<button class="btn-secondary" style="padding:6px 10px;font-size:0.74rem;color:#dc2626;" onclick="closeInspector(); openDeleteConfirm('${m.id}')">🗑 Delete</button>` : ''}
             </div>
           </div>
         ` : ''}
@@ -3011,8 +3230,21 @@
     }
 
     /* ==========================================================================
-       14. SECRET ADMIN STUDIO (5 Taps on Crest / ?admin=1 / Ctrl+Shift+A)
+       14. SECRET ADMIN STUDIO + VISUAL DRAG & DROP TREE EDITOR
+       (5 Taps on Crest / ?admin=1 / Ctrl+Shift+A)
        ========================================================================== */
+    function updateAdminModeUI() {
+      document.body.classList.toggle('admin-mode', state.adminUnlocked);
+    }
+
+    function logoutAdmin() {
+      state.adminUnlocked = false;
+      state.adminPassword = '';
+      updateAdminModeUI();
+      closeAdminModal();
+      showToast('Exited Admin Edit Mode');
+    }
+
     function openAdminModal() {
       document.getElementById('admin-modal').classList.add('open');
       if (state.adminUnlocked) {
@@ -3037,7 +3269,9 @@
           state.adminUnlocked = true;
           state.isLiveDB = true;
           document.getElementById('admin-mode-desc').textContent = 'Connected to Live Vercel + Supabase Backend';
-          openAdminModal();
+          updateAdminModeUI();
+          closeAdminModal();
+          showToast('🛠️ Admin Visual Edit Mode Active (Live DB)!');
           return;
         }
       } catch (e) {}
@@ -3046,10 +3280,360 @@
         state.adminPassword = pass;
         state.adminUnlocked = true;
         document.getElementById('admin-mode-desc').textContent = 'Local Preview Mode (Changes saved in browser)';
-        openAdminModal();
-        showToast('Admin Studio Unlocked');
+        updateAdminModeUI();
+        closeAdminModal();
+        showToast('🛠️ Admin Visual Edit Mode Active! Drag ⋮⋮ or click + on any card.');
       } else {
         showToast('Incorrect Password (Demo PIN: 2026)');
+      }
+    }
+
+    /* ---------- HELPER: SUBTREE & PERSISTENCE ---------- */
+    function getSubtreeIds(rootId) {
+      const list = [];
+      (function walk(id) {
+        list.push(id);
+        getKids(id).forEach(k => walk(k.id));
+      })(rootId);
+      return list;
+    }
+
+    function isDescendant(ancestorId, candidateId) {
+      if (ancestorId === candidateId) return true;
+      let cur = getById(candidateId);
+      const seen = new Set();
+      while (cur && !seen.has(cur.id)) {
+        if (cur.id === ancestorId) return true;
+        seen.add(cur.id);
+        cur = getById(cur.father_id);
+      }
+      return false;
+    }
+
+    async function persistMembersBatch(updatedList) {
+      if (state.isLiveDB) {
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-password': state.adminPassword },
+          body: JSON.stringify({ action: 'bulk_import', members: updatedList })
+        });
+        if (!res.ok) throw new Error('Database sync failed');
+      } else {
+        localStorage.setItem('kanhai_members_v3', JSON.stringify(state.members));
+      }
+    }
+
+    /* ---------- VISUAL DRAG & DROP REPARENTING ---------- */
+    let activeDrag = null;
+
+    function startNodeDrag(e, memberId) {
+      if (!state.adminUnlocked) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const m = getById(memberId);
+      if (!m || m.generation === 1) return;
+
+      const subCount = (state.descendantCountMap.get(memberId) || 0) + 1;
+      const sourceEl = document.querySelector(`.t-node[data-id="${memberId}"]`);
+      if (sourceEl) sourceEl.classList.add('dragging-source');
+
+      const ghost = document.getElementById('drag-ghost');
+      document.getElementById('drag-ghost-name').textContent = `Moving: ${getName(m)}` + (subCount > 1 ? ` (+${subCount - 1} in branch)` : '');
+      document.getElementById('drag-ghost-sub').textContent = "Drop onto new Father's card";
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = e.clientY + 'px';
+      ghost.classList.add('active');
+
+      activeDrag = { memberId, sourceEl, hoveredEl: null, hoveredId: null, valid: false };
+
+      window.addEventListener('pointermove', onNodeDragMove);
+      window.addEventListener('pointerup', onNodeDragEnd);
+      window.addEventListener('pointercancel', onNodeDragEnd);
+    }
+
+    function onNodeDragMove(e) {
+      if (!activeDrag) return;
+      const ghost = document.getElementById('drag-ghost');
+      ghost.style.left = e.clientX + 'px';
+      ghost.style.top = e.clientY + 'px';
+
+      // Clear previous hover styling
+      if (activeDrag.hoveredEl) {
+        activeDrag.hoveredEl.classList.remove('drop-target', 'drop-invalid');
+        activeDrag.hoveredEl = null;
+        activeDrag.hoveredId = null;
+        activeDrag.valid = false;
+      }
+
+      const els = document.elementsFromPoint(e.clientX, e.clientY);
+      const targetEl = els.find(el => el.classList && el.classList.contains('t-node') && el.dataset.id !== activeDrag.memberId);
+
+      if (targetEl) {
+        const targetId = targetEl.dataset.id;
+        const targetM = getById(targetId);
+        const invalid = isDescendant(activeDrag.memberId, targetId);
+        activeDrag.hoveredEl = targetEl;
+        activeDrag.hoveredId = targetId;
+        activeDrag.valid = !invalid;
+
+        targetEl.classList.add(invalid ? 'drop-invalid' : 'drop-target');
+        document.getElementById('drag-ghost-sub').textContent = invalid
+          ? `✕ Cannot drop under own descendant (${targetM ? getName(targetM) : ''})`
+          : `✓ Drop to place under ${targetM ? getName(targetM) : ''}`;
+      } else {
+        document.getElementById('drag-ghost-sub').textContent = "Drop onto new Father's card";
+      }
+    }
+
+    async function onNodeDragEnd() {
+      if (!activeDrag) return;
+      const { memberId, sourceEl, hoveredEl, hoveredId, valid } = activeDrag;
+      activeDrag = null;
+
+      window.removeEventListener('pointermove', onNodeDragMove);
+      window.removeEventListener('pointerup', onNodeDragEnd);
+      window.removeEventListener('pointercancel', onNodeDragEnd);
+
+      if (sourceEl) sourceEl.classList.remove('dragging-source');
+      if (hoveredEl) hoveredEl.classList.remove('drop-target', 'drop-invalid');
+      document.getElementById('drag-ghost').classList.remove('active');
+
+      if (hoveredId && valid) {
+        await reparentMember(memberId, hoveredId);
+      }
+    }
+
+    async function reparentMember(memberId, newFatherId) {
+      const m = getById(memberId);
+      const newFather = getById(newFatherId);
+      if (!m || !newFather || m.father_id === newFatherId) return;
+      if (isDescendant(memberId, newFatherId)) {
+        showToast('Cannot move a parent under its own descendant!');
+        return;
+      }
+
+      const oldGen = m.generation;
+      const newGen = newFather.generation + 1;
+      const genDelta = newGen - oldGen;
+      const inheritThok = newFather.generation >= 2 ? newFather.thok : m.thok;
+      const inheritThokHi = newFather.generation >= 2 ? (newFather.thok_hi || newFather.thok) : m.thok_hi;
+
+      const subIds = getSubtreeIds(memberId);
+      const changed = [];
+
+      m.father_id = newFatherId;
+      subIds.forEach(id => {
+        const node = getById(id);
+        if (node) {
+          node.generation = Math.max(2, node.generation + genDelta);
+          if (newFather.generation >= 2) {
+            node.thok = inheritThok;
+            node.thok_hi = inheritThokHi;
+          }
+          changed.push(node);
+        }
+      });
+
+      rebuildIndexes();
+      state.collapsed.delete(newFatherId);
+      applyLanguage();
+      showToast(`Moved ${getName(m)} under ${getName(newFather)} (${changed.length} updated)!`);
+
+      try {
+        await persistMembersBatch(changed);
+      } catch (err) {
+        showToast('Updated locally, but server sync failed.');
+      }
+    }
+
+    /* ---------- QUICK ADD / EDIT MEMBER MODAL ---------- */
+    function openQuickMemberModal(mode, refId) {
+      if (!state.adminUnlocked) { openAdminModal(); return; }
+      const fatherSel = document.getElementById('qm-father');
+      fatherSel.innerHTML = `<option value="">-- Root (No Father) --</option>` +
+        state.members.map(m => `<option value="${m.id}">${esc(m.full_name)} ${m.hindi_name ? '(' + esc(m.hindi_name) + ')' : ''} • G${m.generation}</option>`).join('');
+
+      document.getElementById('qm-form').reset();
+
+      if (mode === 'edit') {
+        const m = getById(refId);
+        if (!m) return;
+        document.getElementById('qm-title').textContent = `Edit Member (${m.id})`;
+        document.getElementById('qm-sub').textContent = 'Update details, spelling, or branch';
+        document.getElementById('qm-edit-id').value = m.id;
+        document.getElementById('qm-name-en').value = m.full_name;
+        document.getElementById('qm-name-hi').value = m.hindi_name || '';
+        document.getElementById('qm-father').value = m.father_id || '';
+        document.getElementById('qm-status').value = m.status || 'Living';
+        document.getElementById('qm-thok').value = m.thok || '';
+        document.getElementById('qm-thok-hi').value = m.thok_hi || '';
+        document.getElementById('qm-details-en').value = m.details_en || '';
+        document.getElementById('qm-details-hi').value = m.details_hi || '';
+      } else {
+        const f = getById(refId);
+        document.getElementById('qm-title').textContent = f ? `Add Child under ${getName(f)}` : 'Add New Member';
+        document.getElementById('qm-sub').textContent = f ? `Will be added to Gen ${f.generation + 1} • ${f.thok}` : 'Add to Kanhai Village Tree';
+        document.getElementById('qm-edit-id').value = '';
+        document.getElementById('qm-father').value = f ? f.id : '';
+        document.getElementById('qm-status').value = 'Living';
+        document.getElementById('qm-thok').value = f ? f.thok : '';
+        document.getElementById('qm-thok-hi').value = f ? (f.thok_hi || '') : '';
+      }
+
+      document.getElementById('quick-member-modal').classList.add('open');
+      setTimeout(() => document.getElementById('qm-name-en').focus(), 80);
+    }
+
+    function closeQuickMemberModal() { document.getElementById('quick-member-modal').classList.remove('open'); }
+
+    function generateNextId() {
+      let maxNum = 0;
+      state.members.forEach(m => {
+        const match = String(m.id).match(/\d+/);
+        if (match) maxNum = Math.max(maxNum, parseInt(match[0], 10));
+      });
+      return 'K' + String(maxNum + 1).padStart(3, '0');
+    }
+
+    async function saveQuickMember(e) {
+      e.preventDefault();
+      const editId = document.getElementById('qm-edit-id').value;
+      const fatherId = document.getElementById('qm-father').value || null;
+      if (editId && fatherId && isDescendant(editId, fatherId)) {
+        showToast('Cannot set a descendant as father!');
+        return;
+      }
+
+      const f = fatherId ? getById(fatherId) : null;
+      const nameEn = document.getElementById('qm-name-en').value.trim();
+      const nameHi = document.getElementById('qm-name-hi').value.trim();
+      const member = {
+        id: editId || generateNextId(),
+        full_name: nameEn,
+        hindi_name: nameHi,
+        father_id: fatherId,
+        generation: f ? f.generation + 1 : 1,
+        thok: document.getElementById('qm-thok').value.trim() || (f ? f.thok : 'Root (Lohad)'),
+        thok_hi: document.getElementById('qm-thok-hi').value.trim() || (f ? f.thok_hi : 'मूल पूर्वज (लोहड़)'),
+        status: document.getElementById('qm-status').value,
+        details_en: document.getElementById('qm-details-en').value.trim() || (f ? `Son of ${f.full_name}.` : ''),
+        details_hi: document.getElementById('qm-details-hi').value.trim() || (f && f.hindi_name ? `${f.hindi_name} के पुत्र।` : '')
+      };
+
+      const changed = [member];
+      if (editId) {
+        const existing = getById(editId);
+        const genDelta = existing ? (member.generation - existing.generation) : 0;
+        const idx = state.members.findIndex(x => x.id === editId);
+        if (idx >= 0) state.members[idx] = member;
+        if (genDelta !== 0) {
+          getSubtreeIds(editId).slice(1).forEach(cid => {
+            const c = getById(cid);
+            if (c) { c.generation = Math.max(2, c.generation + genDelta); changed.push(c); }
+          });
+        }
+      } else {
+        state.members.push(member);
+      }
+
+      rebuildIndexes();
+      if (fatherId) state.collapsed.delete(fatherId);
+      closeQuickMemberModal();
+      applyLanguage();
+      focusMemberInTree(member.id);
+      showToast(editId ? `Updated ${nameEn}!` : `Added ${nameEn} to tree!`);
+
+      try {
+        await persistMembersBatch(changed);
+      } catch (err) {
+        showToast('Saved locally, but server sync failed.');
+      }
+    }
+
+    /* ---------- DELETE MEMBER / SUB-BRANCH MODAL ---------- */
+    function openDeleteConfirm(id) {
+      if (!state.adminUnlocked) return;
+      const m = getById(id);
+      if (!m || m.generation === 1) { showToast('Root ancestor cannot be deleted.'); return; }
+
+      const kids = getKids(id);
+      const subIds = getSubtreeIds(id);
+      const msgEl = document.getElementById('del-confirm-msg');
+      const actEl = document.getElementById('del-confirm-actions');
+
+      if (kids.length > 0) {
+        msgEl.innerHTML = `<strong>${esc(getName(m))}</strong> has <strong>${subIds.length - 1}</strong> descendant(s) below them. How would you like to delete?`;
+        actEl.innerHTML = `
+          <button type="button" class="btn-secondary" style="width:100%;" onclick="executeDelete('${m.id}', 'single')">
+            Delete ONLY ${esc(getName(m))} (move children up to Father)
+          </button>
+          <button type="button" class="btn-primary" style="width:100%;background:#dc2626;color:#fff;" onclick="executeDelete('${m.id}', 'branch')">
+            Delete Entire Branch (${subIds.length} members)
+          </button>
+          <button type="button" class="btn-secondary" style="width:100%;" onclick="closeDeleteConfirm()">Cancel</button>
+        `;
+      } else {
+        msgEl.innerHTML = `Are you sure you want to permanently remove <strong>${esc(getName(m))} (${m.id})</strong> from the village tree?`;
+        actEl.innerHTML = `
+          <button type="button" class="btn-primary" style="width:100%;background:#dc2626;color:#fff;" onclick="executeDelete('${m.id}', 'single')">
+            Yes, Delete ${esc(getName(m))}
+          </button>
+          <button type="button" class="btn-secondary" style="width:100%;" onclick="closeDeleteConfirm()">Cancel</button>
+        `;
+      }
+      document.getElementById('delete-confirm-modal').classList.add('open');
+    }
+
+    function closeDeleteConfirm() { document.getElementById('delete-confirm-modal').classList.remove('open'); }
+
+    async function executeDelete(id, mode) {
+      const m = getById(id);
+      if (!m) return;
+      closeDeleteConfirm();
+
+      if (mode === 'branch') {
+        const subIds = new Set(getSubtreeIds(id));
+        const idArray = Array.from(subIds);
+        state.members = state.members.filter(x => !subIds.has(x.id));
+        rebuildIndexes();
+        applyLanguage();
+        showToast(`Deleted branch (${idArray.length} members).`);
+
+        if (state.isLiveDB) {
+          await fetch('/api/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-admin-password': state.adminPassword },
+            body: JSON.stringify({ action: 'delete_batch', ids: idArray })
+          }).catch(() => showToast('Server delete failed.'));
+        } else {
+          localStorage.setItem('kanhai_members_v3', JSON.stringify(state.members));
+        }
+      } else {
+        // Move direct children up to m.father_id and shift their subtree generations up by 1
+        const promoted = [];
+        getKids(id).forEach(k => {
+          k.father_id = m.father_id;
+          getSubtreeIds(k.id).forEach(cid => {
+            const c = getById(cid);
+            if (c) { c.generation = Math.max(2, c.generation - 1); promoted.push(c); }
+          });
+        });
+
+        state.members = state.members.filter(x => x.id !== id);
+        rebuildIndexes();
+        applyLanguage();
+        showToast(`Deleted ${getName(m)}.`);
+
+        if (state.isLiveDB) {
+          if (promoted.length) await persistMembersBatch(promoted).catch(() => {});
+          await fetch(`/api/admin?id=${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { 'x-admin-password': state.adminPassword }
+          }).catch(() => showToast('Server delete failed.'));
+        } else {
+          localStorage.setItem('kanhai_members_v3', JSON.stringify(state.members));
+        }
       }
     }
 
