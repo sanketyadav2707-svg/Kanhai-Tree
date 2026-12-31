@@ -1,3 +1,9 @@
+// ============================================================================
+// KANHAI VILLAGE VANSHAVALI — VERCEL ADMIN API
+// GitHub file: api/admin.js
+// Synced 100% with index.html & supabase_schema.sql
+// ============================================================================
+
 const crypto = require('crypto');
 
 function isPasswordValid(provided, expected) {
@@ -12,21 +18,15 @@ function cleanMember(m) {
   return {
     id: String(m.id || '').trim().toUpperCase().slice(0, 40),
     full_name: String(m.full_name || '').trim().slice(0, 120),
-    hindi_name: m.hindi_name ? String(m.hindi_name).trim().slice(0, 120) : null,
-    nickname: m.nickname ? String(m.nickname).trim().slice(0, 80) : null,
-    gender: ['M', 'F', 'O'].includes(m.gender) ? m.gender : 'M',
+    hindi_name: m.hindi_name ? String(m.hindi_name).trim().slice(0, 120) : '',
     father_id: m.father_id ? String(m.father_id).trim().toUpperCase().slice(0, 40) : null,
-    mother_id: m.mother_id ? String(m.mother_id).trim().toUpperCase().slice(0, 40) : null,
-    spouse_name: m.spouse_name ? String(m.spouse_name).trim().slice(0, 120) : null,
     generation: Number.isFinite(Number(m.generation)) ? Number(m.generation) : 1,
-    thok: m.thok ? String(m.thok).trim().slice(0, 80) : 'Main',
+    thok: m.thok ? String(m.thok).trim().slice(0, 80) : 'Root (Lohad)',
+    thok_hi: m.thok_hi ? String(m.thok_hi).trim().slice(0, 80) : '',
     status: m.status === 'Late' ? 'Late' : 'Living',
-    birth_year: m.birth_year ? Number(m.birth_year) || null : null,
-    death_year: m.death_year ? Number(m.death_year) || null : null,
-    profession: m.profession ? String(m.profession).trim().slice(0, 120) : null,
-    location: m.location ? String(m.location).trim().slice(0, 120) : 'Kanhai, Gurugram',
-    bio: m.bio ? String(m.bio).trim().slice(0, 800) : null,
-    photo_url: m.photo_url ? String(m.photo_url).trim().slice(0, 400) : null
+    details_en: m.details_en ? String(m.details_en).trim().slice(0, 800) : '',
+    details_hi: m.details_hi ? String(m.details_hi).trim().slice(0, 800) : '',
+    bio: m.bio ? String(m.bio).trim().slice(0, 800) : ''
   };
 }
 
