@@ -1,31 +1,29 @@
 -- ============================================================================
--- KANHAI VILLAGE VANSHAVALI — COMPLETE SUPABASE (POSTGRESQL) SCHEMA
+-- KANHAI VILLAGE VANSHAVALI — FINAL SUPABASE (POSTGRESQL) SCHEMA
 -- GitHub file: supabase_schema.sql
--- Note: Jab bhi Supabase setup karo, is poore code ko SQL Editor mein paste
--- karke ek baar "Run" kar dena.
 -- ============================================================================
 
--- 1. Fuzzy Search Extension (Spelling mistake-proof search ke liye)
+-- 1. Fuzzy Search Extension
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- 2. Main Village Members Table (100% synced with index.html & api/admin.js)
 CREATE TABLE IF NOT EXISTS public.members (
-  id          TEXT PRIMARY KEY,                  -- e.g. 'K001'
-  full_name   TEXT NOT NULL,                     -- Full Name in English
-  hindi_name  TEXT DEFAULT '',                   -- Full Name in Hindi (Devanagari)
+  id          TEXT PRIMARY KEY,
+  full_name   TEXT NOT NULL,
+  hindi_name  TEXT DEFAULT '',
   father_id   TEXT REFERENCES public.members(id) ON DELETE SET NULL,
   generation  INTEGER NOT NULL DEFAULT 1,
   thok        TEXT NOT NULL DEFAULT 'Root (Lohad)',
   thok_hi     TEXT DEFAULT 'मूल पूर्वज (लोहड़)',
   status      TEXT NOT NULL DEFAULT 'Living' CHECK (status IN ('Living', 'Late')),
-  details_en  TEXT DEFAULT '',                   -- Notes / Heritage (English)
-  details_hi  TEXT DEFAULT '',                   -- Notes / Heritage (Hindi)
-  bio         TEXT DEFAULT '',                   -- Optional Bio
+  details_en  TEXT DEFAULT '',
+  details_hi  TEXT DEFAULT '',
+  bio         TEXT DEFAULT '',
   created_at  TIMESTAMPTZ DEFAULT NOW(),
   updated_at  TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 3. Community Suggestions Table (Gaon ke logon ke naye naam / sudhaar requests)
+-- 3. Community Suggestions Table (OTP-verified villagers ke update requests)
 CREATE TABLE IF NOT EXISTS public.suggestions (
   id               BIGSERIAL PRIMARY KEY,
   type             TEXT DEFAULT 'new' CHECK (type IN ('new', 'edit')),
@@ -83,6 +81,6 @@ WITH RECURSIVE lineage AS (
 SELECT * FROM lineage ORDER BY depth ASC;
 $$ LANGUAGE SQL STABLE;
 
--- 7. Security: Row Level Security ON (Direct public tampering blocked; sirf Vercel API access karegi)
+-- 7. Security: Row Level Security ON (Sirf Vercel API access karegi)
 ALTER TABLE public.members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.suggestions ENABLE ROW LEVEL SECURITY;
