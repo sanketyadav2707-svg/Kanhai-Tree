@@ -1045,6 +1045,227 @@
       color: var(--text-main);
     }
     .rishta-step-btn:hover { color: var(--emerald); text-decoration: underline; }
+
+    /* ==================== SHARED FORMS, BUTTONS, DIRECTORY, INSPECTOR & MODALS ==================== */
+    .dir-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 760px) {
+      .dir-controls { grid-template-columns: 2fr 1fr 1fr; }
+    }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 620px) { .dir-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 980px) { .dir-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .member-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .member-card:hover { border-color: var(--gold); box-shadow: var(--shadow-md); }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1.3px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px var(--emerald-soft);
+    }
+    .field-textarea { min-height: 76px; resize: vertical; }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 560px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: opacity 0.15s, transform 0.12s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.97); }
+    html[data-theme="dark"] .btn-primary { color: #071713; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--gold); }
+
+    .inspector-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 20, 18, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.22s;
+    }
+    .inspector-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .inspector-panel {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-height: 86vh;
+      background: var(--bg-surface);
+      border-radius: 22px 22px 0 0;
+      box-shadow: var(--shadow-md);
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(104%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .inspector-panel.open { transform: translateY(0); }
+    @media (min-width: 760px) {
+      .inspector-panel {
+        top: 0;
+        bottom: 0;
+        width: 400px;
+        max-height: 100%;
+        border-radius: 20px 0 0 20px;
+        transform: translateX(104%);
+      }
+      .inspector-panel.open { transform: translateX(0); }
+    }
+
+    .insp-head {
+      background: linear-gradient(135deg, #14532d 0%, #0f4c3a 100%);
+      color: #ffffff;
+      padding: 18px 18px 16px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .insp-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-canvas);
+    }
+    .insp-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 0.84rem;
+    }
+    .insp-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .close-circle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-circle:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(11, 20, 18, 0.54);
+    }
+    .modal-wrap.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-box.wide { max-width: 780px; }
+    .modal-head {
+      background: linear-gradient(135deg, #14532d 0%, #0f4c3a 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .modal-body {
@@ -2389,10 +2610,10 @@
       } else if (view === 'rishta') {
         const selA = document.getElementById('rishta-select-a');
         const selB = document.getElementById('rishta-select-b');
-        const initA = selA.value || (getById('K045') ? 'K045' : (state.members[1] && state.members[1].id));
-        const initB = selB.value || (getById('K046') ? 'K046' : (state.members[2] && state.members[2].id));
-        populateRishtaDropdown('a', initA, false);
-        populateRishtaDropdown('b', initB, false);
+        const curA = selA.value || '';
+        const curB = selB.value || '';
+        populateRishtaDropdown('a', curA, false);
+        populateRishtaDropdown('b', curB, false);
         calculateRishta();
       }
     }
@@ -3118,25 +3339,35 @@
     function populateRishtaDropdown(side, forceId = null, shouldCalc = true) {
       const q = (document.getElementById(`rishta-filter-${side}`).value || '').trim();
       const sel = document.getElementById(`rishta-select-${side}`);
-      const prev = forceId || sel.value;
+      const prev = forceId !== null ? forceId : sel.value;
       const list = state.members.filter(m => {
         const f = getById(m.father_id);
         return matchQuery(q, `${m.full_name} ${m.hindi_name} ${m.thok} ${m.thok_hi} ${f ? f.full_name + ' ' + f.hindi_name : ''} ${m.id}`);
       });
 
+      const placeholder = state.lang === 'hi' ? '-- सदस्य चुनें --' : '-- Select Member --';
+
       if (!list.length) {
         sel.innerHTML = `<option value="">${state.lang === 'hi' ? 'कोई नाम नहीं मिला' : 'No member found'}</option>`;
         sel.value = '';
       } else {
-        sel.innerHTML = list.map(m => {
+        const optionsHtml = list.map(m => {
           const f = getById(m.father_id);
           const fatherTxt = f ? (state.lang === 'hi' ? `पिता: ${getName(f)}` : `S/o ${getName(f)}`) : (state.lang === 'hi' ? 'मूल पूर्वज' : 'Root');
           return `<option value="${m.id}">${esc(getName(m))} • ${esc(fatherTxt)} (G${m.generation})</option>`;
         }).join('');
-        // If user typed a search filter, auto-select the best match unless prev is still in the filtered list
-        if (forceId && list.some(m => m.id === forceId)) sel.value = forceId;
-        else if (!q && prev && list.some(m => m.id === prev)) sel.value = prev;
-        else sel.value = list[0].id;
+
+        sel.innerHTML = `<option value="">${placeholder}</option>` + optionsHtml;
+
+        if (forceId && list.some(m => m.id === forceId)) {
+          sel.value = forceId;
+        } else if (q) {
+          sel.value = list[0].id;
+        } else if (prev && list.some(m => m.id === prev)) {
+          sel.value = prev;
+        } else {
+          sel.value = '';
+        }
       }
 
       if (shouldCalc) calculateRishta();
@@ -3165,9 +3396,11 @@
       if (!el) return;
       const m = getById(id);
       if (!m) {
-        el.innerHTML = `<span style="color:var(--text-muted);">${state.lang === 'hi' ? 'सदस्य चुनें' : 'Select a member'}</span>`;
+        el.style.display = 'none';
+        el.innerHTML = '';
         return;
       }
+      el.style.display = 'flex';
       const bTheme = getBranchTheme(m.id);
       const f = getById(m.father_id);
       el.innerHTML = `
@@ -3226,7 +3459,14 @@
       renderRishtaMiniPreview('b', idB);
       const out = document.getElementById('rishta-result');
       if (!idA || !idB) {
-        out.innerHTML = `<div class="insp-box" style="text-align:center;color:var(--text-muted);">${state.lang === 'hi' ? 'कृपया ऊपर से दोनों सदस्यों को चुनें।' : 'Please select both members above.'}</div>`;
+        out.innerHTML = `
+          <div style="text-align:center;padding:28px 16px;border:1.5px dashed var(--border);border-radius:16px;background:var(--bg-canvas);color:var(--text-muted);font-size:0.86rem;">
+            <div style="font-size:1.5rem;margin-bottom:6px;">🤝</div>
+            ${state.lang === 'hi'
+              ? 'रिश्ता देखने के लिए ऊपर से <strong>पहला सदस्य</strong> और <strong>दूसरा सदस्य</strong> चुनें।'
+              : 'Select both <strong>Member 1</strong> and <strong>Member 2</strong> above to trace their relationship.'}
+          </div>
+        `;
         return;
       }
 
@@ -3344,7 +3584,13 @@
       `;
 
       document.getElementById('insp-btn-focus').onclick = () => { closeInspector(); focusMemberInTree(m.id); };
-      document.getElementById('insp-btn-rishta').onclick = () => { closeInspector(); switchView('rishta'); populateRishtaDropdown('a', m.id); calculateRishta(); };
+      document.getElementById('insp-btn-rishta').onclick = () => {
+        closeInspector();
+        switchView('rishta');
+        document.getElementById('rishta-filter-a').value = '';
+        populateRishtaDropdown('a', m.id, false);
+        calculateRishta();
+      };
       document.getElementById('insp-btn-wa').onclick = () => {
         const link = `${location.origin}${location.pathname}?member=${encodeURIComponent(m.id)}`;
         const txt = `🌳 *Kanhai Village Vanshavali (Gotra: Lohad)*\n👤 ${m.full_name} (${m.hindi_name})\n🌿 ${m.thok} • Gen ${m.generation}\n🔗 ${link}`;
