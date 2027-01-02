@@ -686,8 +686,15 @@
       justify-content: center;
       flex-shrink: 0;
       box-shadow: var(--shadow-sm);
+      transition: opacity 0.18s, transform 0.15s, border-color 0.15s, background 0.15s;
     }
-    .thok-scroll-btn:hover { border-color: var(--gold); background: var(--bg-subtle); }
+    .thok-scroll-btn:hover:not(:disabled) { border-color: var(--gold); background: var(--bg-subtle); transform: scale(1.06); }
+    .thok-scroll-btn:active:not(:disabled) { transform: scale(0.94); }
+    .thok-scroll-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
+      pointer-events: none;
+    }
 
     .thok-strip {
       display: flex;
@@ -813,231 +820,231 @@
     }
     .poster-btn:active { transform: scale(0.97); }
     html[data-theme="dark"] .poster-btn { color: #ffffff; }
+
+    /* ==================== DIRECTORY & RISHTA PAGE LAYOUT ==================== */
+    .page-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+    @media (min-width: 768px) {
+      .page-container { padding: 24px 24px 56px; }
+    }
+
     .panel-card {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 18px;
       box-shadow: var(--shadow-sm);
       margin-bottom: 16px;
     }
 
-    .dir-controls {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
+    /* ==================== RISHTA FINDER PREMIUM UI ==================== */
+    .rishta-shell {
+      max-width: 920px;
+      margin: 0 auto;
     }
-    @media (min-width: 720px) {
-      .dir-controls { grid-template-columns: 2fr 1fr 1fr; }
+    .rishta-hero {
+      background: linear-gradient(135deg, #14532d 0%, #0f4c3a 60%, #16654d 100%);
+      border: 1.5px solid rgba(230, 168, 23, 0.55);
+      border-radius: 20px;
+      padding: 20px 22px;
+      color: #ffffff;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-
-    .field-label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+    .rishta-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(230, 168, 23, 0.2);
+      border: 1px solid rgba(230, 168, 23, 0.6);
+      color: #fde68a;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
     }
-
-    .field-input, .field-select, .field-textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      outline: none;
-    }
-    .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--emerald); }
-    .field-textarea { resize: vertical; min-height: 76px; }
-
-    .dir-grid {
+    .rishta-picker-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
+      align-items: stretch;
+      margin-bottom: 18px;
     }
-    @media (min-width: 600px) { .dir-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 960px) { .dir-grid { grid-template-columns: repeat(3, 1fr); } }
-
-    .member-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 15px;
+    @media (min-width: 720px) {
+      .rishta-picker-grid {
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+      }
+    }
+    .rishta-picker-card {
+      background: var(--bg-canvas);
+      border: 1.4px solid var(--border);
+      border-radius: 16px;
       padding: 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      transition: border-color 0.18s;
+    }
+    .rishta-picker-card:focus-within { border-color: var(--emerald); }
+    .rishta-swap-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 1.6px solid var(--gold);
+      color: var(--emerald);
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s, background 0.15s;
+    }
+    .rishta-swap-btn:hover { background: var(--gold-soft); transform: rotate(180deg); }
+    .rishta-mini-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+    .rishta-mini-av {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rishta-banner {
+      background: linear-gradient(180deg, var(--gold-soft) 0%, var(--bg-surface) 100%);
+      border: 1.8px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
       box-shadow: var(--shadow-sm);
     }
-
-    .btn-primary {
-      padding: 9px 15px;
-      border-radius: 10px;
+    .rishta-lca-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
       background: var(--emerald);
       color: #ffffff;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      margin-bottom: 10px;
+      cursor: pointer;
     }
-    html[data-theme="dark"] .btn-primary { color: #071713; }
-    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-secondary {
-      padding: 9px 14px;
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      font-size: 0.8rem;
+    html[data-theme="dark"] .rishta-lca-pill { color: #071713; }
+    .rishta-rel-main {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--emerald);
+      line-height: 1.25;
+    }
+    .rishta-rel-sub {
+      font-size: 0.92rem;
       font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      color: var(--gold);
+      margin-top: 4px;
     }
-
-    .form-row-2 {
+    .rishta-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .rishta-timeline-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 10px;
+      gap: 14px;
     }
-    @media (min-width: 560px) { .form-row-2 { grid-template-columns: 1fr 1fr; } }
-
-    /* ==================== INSPECTOR (BOTTOM SHEET MOBILE / SIDE PANEL PC) ==================== */
-    .inspector-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.42);
-      z-index: 45;
+    @media (min-width: 680px) {
+      .rishta-timeline-grid { grid-template-columns: 1fr 1fr; }
     }
-    .inspector-backdrop.open { display: block; }
-
-    .inspector-panel {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      max-height: 82vh;
-      background: var(--bg-surface);
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
-      border-top: 1px solid var(--border);
-      box-shadow: var(--shadow-md);
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      transform: translateY(105%);
-      transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-      overflow: hidden;
-    }
-    .inspector-panel.open { transform: translateY(0); }
-
-    @media (min-width: 860px) {
-      .inspector-panel {
-        top: var(--header-h);
-        left: auto;
-        right: 0;
-        bottom: 0;
-        width: 380px;
-        max-height: none;
-        border-radius: 0;
-        border-top: none;
-        border-left: 1px solid var(--border);
-        transform: translateX(105%);
-      }
-      .inspector-panel.open { transform: translateX(0); }
-    }
-
-    .insp-head {
-      background: #0f4c3a;
-      color: #ffffff;
-      padding: 16px;
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .close-circle {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .insp-body {
-      padding: 14px 16px;
-      overflow-y: auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 0.84rem;
-    }
-
-    .insp-box {
+    .rishta-chain-card {
       background: var(--bg-canvas);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
+      border-radius: 16px;
+      padding: 14px 16px;
     }
-
-    .insp-foot {
-      padding: 11px 14px;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      flex-shrink: 0;
+    .rishta-step {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
     }
-
-    /* ==================== MODALS & STEP BAR ==================== */
-    .modal-wrap {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.52);
-      z-index: 60;
+    .rishta-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 13px;
+      top: 32px;
+      bottom: -8px;
+      width: 2px;
+      background: var(--gold);
+      opacity: 0.5;
+    }
+    .rishta-step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 2px solid var(--gold);
+      color: var(--emerald);
+      font-size: 0.68rem;
+      font-weight: 800;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-    }
-    .modal-wrap.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-md);
-    }
-    .modal-box.wide { max-width: 820px; }
-
-    .modal-head {
-      background: #0f4c3a;
-      color: #ffffff;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
       flex-shrink: 0;
+      z-index: 1;
+    }
+    .rishta-step-dot.is-lca {
+      background: var(--gold);
+      color: #0b1412;
+      border-color: var(--gold);
+    }
+    .rishta-step-dot.is-target {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+    html[data-theme="dark"] .rishta-step-dot.is-target { color: #071713; }
+    .rishta-step-btn {
+      text-align: left;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .rishta-step-btn:hover { color: var(--emerald); text-decoration: underline; }
     }
 
     .modal-body {
@@ -1330,9 +1337,9 @@
             </div>
 
             <div class="thok-strip-wrap">
-              <button type="button" class="thok-scroll-btn" onclick="scrollThokStrip(-200)" aria-label="Scroll branches left">‹</button>
+              <button id="thok-btn-left" type="button" class="thok-scroll-btn" onclick="scrollThokStrip(-240)" aria-label="Scroll branches left">‹</button>
               <div id="tree-thok-strip" class="thok-strip"></div>
-              <button type="button" class="thok-scroll-btn" onclick="scrollThokStrip(200)" aria-label="Scroll branches right">›</button>
+              <button id="thok-btn-right" type="button" class="thok-scroll-btn" onclick="scrollThokStrip(240)" aria-label="Scroll branches right">›</button>
             </div>
           </div>
 
@@ -1425,23 +1432,41 @@
 
       <!-- VIEW 3: RISHTA FINDER -->
       <section id="view-rishta" class="view-section">
-        <div class="page-container" style="max-width:860px;">
-          <div class="panel-card">
-            <h2 style="font-family:var(--font-serif);color:var(--emerald);font-size:1.3rem;" data-i18n="rishtaTitle">Rishta Finder</h2>
-            <p style="font-size:0.82rem;color:var(--text-muted);margin:4px 0 14px;" data-i18n="rishtaSub">Select any two members of Kanhai Village to trace their exact relationship and common ancestor.</p>
-            <div class="form-row-2" style="margin-bottom:14px;">
+        <div class="page-container">
+          <div class="rishta-shell">
+            <div class="rishta-hero">
               <div>
-                <label class="field-label" data-i18n="person1">Member 1</label>
-                <input id="rishta-filter-a" class="field-input" type="text" placeholder="Filter name..." oninput="populateRishtaDropdown('a')" style="margin-bottom:6px;" />
-                <select id="rishta-select-a" class="field-select" onchange="calculateRishta()"></select>
+                <div class="rishta-hero-badge">✦ <span data-i18n="rishtaBadge">Smart Lineage Engine</span></div>
+                <h2 style="font-family:var(--font-serif);font-size:1.5rem;font-weight:800;line-height:1.2;" data-i18n="rishtaTitle">Rishta Finder</h2>
+                <p style="font-size:0.82rem;color:#e6f2ed;margin-top:4px;opacity:0.92;" data-i18n="rishtaSub">Select any two members of Kanhai Village to trace their exact relationship and common ancestor.</p>
               </div>
-              <div>
-                <label class="field-label" data-i18n="person2">Member 2</label>
-                <input id="rishta-filter-b" class="field-input" type="text" placeholder="Filter name..." oninput="populateRishtaDropdown('b')" style="margin-bottom:6px;" />
-                <select id="rishta-select-b" class="field-select" onchange="calculateRishta()"></select>
-              </div>
+              <span style="font-size:2.2rem;opacity:0.9;">🌳</span>
             </div>
-            <div id="rishta-result"></div>
+
+            <div class="panel-card">
+              <div class="rishta-picker-grid">
+                <!-- Member 1 Picker -->
+                <div class="rishta-picker-card">
+                  <label class="field-label" style="color:var(--emerald);font-size:0.78rem;" data-i18n="person1">Member 1</label>
+                  <input id="rishta-filter-a" class="field-input" type="search" placeholder="Type name (English or Hindi)..." oninput="populateRishtaDropdown('a')" autocomplete="off" />
+                  <select id="rishta-select-a" class="field-select" onchange="onRishtaSelectChange()"></select>
+                  <div id="rishta-preview-a" class="rishta-mini-chip"></div>
+                </div>
+
+                <!-- Swap Button -->
+                <button type="button" class="rishta-swap-btn" onclick="swapRishtaMembers()" title="Swap Members" aria-label="Swap Members">⇄</button>
+
+                <!-- Member 2 Picker -->
+                <div class="rishta-picker-card">
+                  <label class="field-label" style="color:var(--emerald);font-size:0.78rem;" data-i18n="person2">Member 2</label>
+                  <input id="rishta-filter-b" class="field-input" type="search" placeholder="Type name (English or Hindi)..." oninput="populateRishtaDropdown('b')" autocomplete="off" />
+                  <select id="rishta-select-b" class="field-select" onchange="onRishtaSelectChange()"></select>
+                  <div id="rishta-preview-b" class="rishta-mini-chip"></div>
+                </div>
+              </div>
+
+              <div id="rishta-result"></div>
+            </div>
           </div>
         </div>
       </section>
@@ -2003,6 +2028,7 @@
         shareBtn: 'Share',
         resetFilters: 'Reset Filters',
         loadMore: 'Load More Members',
+        rishtaBadge: 'Smart Lineage Engine',
         rishtaTitle: 'Rishta Finder',
         rishtaSub: 'Select any two members of Kanhai Village to trace their exact relationship and common ancestor.',
         person1: 'Member 1',
@@ -2065,6 +2091,7 @@
         shareBtn: 'शेयर',
         resetFilters: 'रीसेट करें',
         loadMore: 'और सदस्य देखें',
+        rishtaBadge: 'स्मार्ट वंशावली इंजन',
         rishtaTitle: 'रिश्ता खोजक',
         rishtaSub: 'कन्हाई गाँव के किन्हीं भी दो सदस्यों को चुनें और उनका सटीक रिश्ता व साझा पूर्वज जानें।',
         person1: 'पहला सदस्य',
@@ -2360,8 +2387,12 @@
         populateDirFilters();
         renderDirectory();
       } else if (view === 'rishta') {
-        populateRishtaDropdown('a');
-        populateRishtaDropdown('b');
+        const selA = document.getElementById('rishta-select-a');
+        const selB = document.getElementById('rishta-select-b');
+        const initA = selA.value || (getById('K045') ? 'K045' : (state.members[1] && state.members[1].id));
+        const initB = selB.value || (getById('K046') ? 'K046' : (state.members[2] && state.members[2].id));
+        populateRishtaDropdown('a', initA, false);
+        populateRishtaDropdown('b', initB, false);
         calculateRishta();
       }
     }
@@ -2411,6 +2442,7 @@
         html += `<button class="chip-btn ${state.treeThok === en ? 'active' : ''}" onclick="setTreeBranch('${esc(en)}')">${esc(lbl)}</button>`;
       });
       strip.innerHTML = html;
+      requestAnimationFrame(updateThokScrollArrows);
     }
 
     function setTreeBranch(thok) {
@@ -2422,14 +2454,31 @@
       else fitTreeToViewport(true);
     }
 
+    function updateThokScrollArrows() {
+      const el = document.getElementById('tree-thok-strip');
+      const leftBtn = document.getElementById('thok-btn-left');
+      const rightBtn = document.getElementById('thok-btn-right');
+      if (!el || !leftBtn || !rightBtn) return;
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      const hasOverflow = maxScroll > 4;
+      leftBtn.style.display = hasOverflow ? 'inline-flex' : 'none';
+      rightBtn.style.display = hasOverflow ? 'inline-flex' : 'none';
+      leftBtn.disabled = el.scrollLeft <= 2;
+      rightBtn.disabled = el.scrollLeft >= maxScroll - 2;
+    }
+
     function scrollThokStrip(dx) {
       const el = document.getElementById('tree-thok-strip');
-      if (el) el.scrollBy({ left: dx, behavior: 'smooth' });
+      if (!el) return;
+      const step = dx > 0 ? Math.max(220, Math.round(el.clientWidth * 0.55)) : -Math.max(220, Math.round(el.clientWidth * 0.55));
+      el.scrollTo({ left: el.scrollLeft + step, behavior: 'smooth' });
+      setTimeout(updateThokScrollArrows, 320);
     }
 
     (function bindThokStripScroll() {
       const el = document.getElementById('tree-thok-strip');
       let isDown = false, startX = 0, scrollLeft = 0;
+      el.addEventListener('scroll', updateThokScrollArrows, { passive: true });
       el.addEventListener('mousedown', e => {
         isDown = true;
         startX = e.pageX - el.offsetLeft;
@@ -2440,6 +2489,7 @@
         if (!isDown) return;
         isDown = false;
         el.style.scrollBehavior = 'smooth';
+        updateThokScrollArrows();
       });
       el.addEventListener('mousemove', e => {
         if (!isDown) return;
@@ -2451,6 +2501,7 @@
         if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
           e.preventDefault();
           el.scrollLeft += e.deltaY;
+          updateThokScrollArrows();
         }
       }, { passive: false });
     })();
@@ -3062,15 +3113,70 @@
     }
 
     /* ==========================================================================
-       10. RISHTA FINDER (LCA ENGINE)
+       10. RISHTA FINDER (LCA ENGINE + LIVE SEARCH + VISUAL TIMELINE)
        ========================================================================== */
-    function populateRishtaDropdown(side, forceId = null) {
-      const q = document.getElementById(`rishta-filter-${side}`).value;
+    function populateRishtaDropdown(side, forceId = null, shouldCalc = true) {
+      const q = (document.getElementById(`rishta-filter-${side}`).value || '').trim();
       const sel = document.getElementById(`rishta-select-${side}`);
       const prev = forceId || sel.value;
-      const list = state.members.filter(m => matchQuery(q, `${m.full_name} ${m.hindi_name} ${m.thok}`));
-      sel.innerHTML = list.map(m => `<option value="${m.id}">${esc(getName(m))} (${esc(getThok(m))} • G${m.generation})</option>`).join('');
-      if (list.some(m => m.id === prev)) sel.value = prev;
+      const list = state.members.filter(m => {
+        const f = getById(m.father_id);
+        return matchQuery(q, `${m.full_name} ${m.hindi_name} ${m.thok} ${m.thok_hi} ${f ? f.full_name + ' ' + f.hindi_name : ''} ${m.id}`);
+      });
+
+      if (!list.length) {
+        sel.innerHTML = `<option value="">${state.lang === 'hi' ? 'कोई नाम नहीं मिला' : 'No member found'}</option>`;
+        sel.value = '';
+      } else {
+        sel.innerHTML = list.map(m => {
+          const f = getById(m.father_id);
+          const fatherTxt = f ? (state.lang === 'hi' ? `पिता: ${getName(f)}` : `S/o ${getName(f)}`) : (state.lang === 'hi' ? 'मूल पूर्वज' : 'Root');
+          return `<option value="${m.id}">${esc(getName(m))} • ${esc(fatherTxt)} (G${m.generation})</option>`;
+        }).join('');
+        // If user typed a search filter, auto-select the best match unless prev is still in the filtered list
+        if (forceId && list.some(m => m.id === forceId)) sel.value = forceId;
+        else if (!q && prev && list.some(m => m.id === prev)) sel.value = prev;
+        else sel.value = list[0].id;
+      }
+
+      if (shouldCalc) calculateRishta();
+    }
+
+    function onRishtaSelectChange() {
+      calculateRishta();
+    }
+
+    function swapRishtaMembers() {
+      const fa = document.getElementById('rishta-filter-a');
+      const fb = document.getElementById('rishta-filter-b');
+      const sa = document.getElementById('rishta-select-a');
+      const sb = document.getElementById('rishta-select-b');
+      const tmpQ = fa.value, tmpId = sa.value;
+      const otherId = sb.value;
+      fa.value = fb.value;
+      fb.value = tmpQ;
+      populateRishtaDropdown('a', otherId, false);
+      populateRishtaDropdown('b', tmpId, false);
+      calculateRishta();
+    }
+
+    function renderRishtaMiniPreview(side, id) {
+      const el = document.getElementById(`rishta-preview-${side}`);
+      if (!el) return;
+      const m = getById(id);
+      if (!m) {
+        el.innerHTML = `<span style="color:var(--text-muted);">${state.lang === 'hi' ? 'सदस्य चुनें' : 'Select a member'}</span>`;
+        return;
+      }
+      const bTheme = getBranchTheme(m.id);
+      const f = getById(m.father_id);
+      el.innerHTML = `
+        <span class="rishta-mini-av" style="background:${bTheme.color};">${esc(getInitials(m.full_name))}</span>
+        <div style="min-width:0;flex:1;">
+          <div style="font-weight:800;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(getName(m))} <span style="color:var(--gold);font-size:0.7rem;">G${m.generation}</span></div>
+          <div style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(getThok(m))}${f ? ` • ${state.lang === 'hi' ? 'पिता' : 'S/o'} ${esc(getName(f))}` : ''}</div>
+        </div>
+      `;
     }
 
     function getAncestorChain(id) {
@@ -3083,45 +3189,104 @@
 
     function describeRishta(dA, dB) {
       if (dA === 0 && dB === 0) return { en: 'Same Person', hi: 'एक ही व्यक्ति' };
-      if (dA === 1 && dB === 0) return { en: 'Son → Father (Pita)', hi: 'पुत्र → पिता' };
-      if (dA === 0 && dB === 1) return { en: 'Father → Son (Putra)', hi: 'पिता → पुत्र' };
-      if (dA === 2 && dB === 0) return { en: 'Grandson → Grandfather (Dada)', hi: 'पोता → दादा' };
-      if (dA === 0 && dB === 2) return { en: 'Grandfather → Grandson (Pota)', hi: 'दादा → पोता' };
+      if (dA === 1 && dB === 0) return { en: 'Son → Father (Putra – Pita)', hi: 'पुत्र → पिता' };
+      if (dA === 0 && dB === 1) return { en: 'Father → Son (Pita – Putra)', hi: 'पिता → पुत्र' };
+      if (dA === 2 && dB === 0) return { en: 'Grandson → Grandfather (Pota – Dada)', hi: 'पोता → दादा' };
+      if (dA === 0 && dB === 2) return { en: 'Grandfather → Grandson (Dada – Pota)', hi: 'दादा → पोता' };
+      if (dA === 3 && dB === 0) return { en: 'Great-Grandson → Great-Grandfather (Parpota – Pardada)', hi: 'परपोता → परदादा' };
+      if (dA === 0 && dB === 3) return { en: 'Great-Grandfather → Great-Grandson (Pardada – Parpota)', hi: 'परदादा → परपोता' };
+      if (dA > 3 && dB === 0) return { en: `Direct Descendant (${dA} Generations Below)`, hi: `सीधे वंशज (${dA} पीढ़ी नीचे)` };
+      if (dA === 0 && dB > 3) return { en: `Direct Ancestor (${dB} Generations Above)`, hi: `सीधे पूर्वज (${dB} पीढ़ी ऊपर)` };
       if (dA === 1 && dB === 1) return { en: 'Real Brothers (Saga Bhai)', hi: 'सगे भाई' };
-      if (dA === 2 && dB === 1) return { en: 'Nephew → Uncle (Chacha / Tau)', hi: 'भतीजा → चाचा / ताऊ' };
-      if (dA === 1 && dB === 2) return { en: 'Uncle → Nephew (Bhatija)', hi: 'चाचा / ताऊ → भतीजा' };
-      if (dA === 2 && dB === 2) return { en: 'First Cousins (Chachere Bhai)', hi: 'चचेरे / ताऊ के भाई' };
-      const diff = Math.abs(dA - dB);
-      return {
-        en: diff === 0 ? `Same Generation Kutumb Brothers (${dA - 1}th Cousins)` : `Extended Village Family (${diff} Gen Gap)`,
-        hi: diff === 0 ? `समान पीढ़ी के कुटुंब भाई` : `विस्तारित कुटुंब (${diff} पीढ़ी का अंतर)`
-      };
+      if (dA === 2 && dB === 1) return { en: 'Nephew → Uncle (Bhatija – Chacha / Tau)', hi: 'भतीजा → चाचा / ताऊ' };
+      if (dA === 1 && dB === 2) return { en: 'Uncle → Nephew (Chacha / Tau – Bhatija)', hi: 'चाचा / ताऊ → भतीजा' };
+      if (dA === 2 && dB === 2) return { en: 'First Cousins (Chachere / Tau ke Bhai)', hi: 'चचेरे / ताऊ के भाई' };
+      if (dA === 3 && dB === 1) return { en: 'Grand-Nephew → Great-Uncle (Pota – Chachere Dada)', hi: 'पोता → चचेरे दादा' };
+      if (dA === 1 && dB === 3) return { en: 'Great-Uncle → Grand-Nephew (Chachere Dada – Pota)', hi: 'चचेरे दादा → पोता' };
+      if (dA === 3 && dB === 2) return { en: 'Cousin-Nephew → Cousin-Uncle (Kutumb Bhatija – Chacha/Tau)', hi: 'कुटुंब भतीजा → चाचा / ताऊ' };
+      if (dA === 2 && dB === 3) return { en: 'Cousin-Uncle → Cousin-Nephew (Kutumb Chacha/Tau – Bhatija)', hi: 'कुटुंब चाचा / ताऊ → भतीजा' };
+      if (dA === 3 && dB === 3) return { en: 'Second Cousins (Khandan ke Bhai)', hi: 'खानदान के भाई (परदादा कुटुंब)' };
+      const diff = dA - dB;
+      if (diff === 0) {
+        return {
+          en: `Same Generation Kutumb Brothers (${dA - 1}th Cousins)`,
+          hi: `समान पीढ़ी के कुटुंब भाई`
+        };
+      }
+      const gap = Math.abs(diff);
+      return diff > 0
+        ? { en: `Younger Generation Relative (${gap} Gen Below • Kutumb)`, hi: `कुटुंब रिश्तेदार (${gap} पीढ़ी छोटे)` }
+        : { en: `Elder Generation Relative (${gap} Gen Above • Kutumb)`, hi: `कुटुंब रिश्तेदार (${gap} पीढ़ी बड़े)` };
     }
 
     function calculateRishta() {
       const idA = document.getElementById('rishta-select-a').value;
       const idB = document.getElementById('rishta-select-b').value;
+      renderRishtaMiniPreview('a', idA);
+      renderRishtaMiniPreview('b', idB);
       const out = document.getElementById('rishta-result');
-      if (!idA || !idB) { out.innerHTML = ''; return; }
+      if (!idA || !idB) {
+        out.innerHTML = `<div class="insp-box" style="text-align:center;color:var(--text-muted);">${state.lang === 'hi' ? 'कृपया ऊपर से दोनों सदस्यों को चुनें।' : 'Please select both members above.'}</div>`;
+        return;
+      }
+
+      const mA = getById(idA), mB = getById(idB);
       const cA = getAncestorChain(idA), cB = getAncestorChain(idB);
       const mapB = new Map(cB.map((m, i) => [m.id, i]));
       let lca = null, dA = 0, dB = 0;
       for (let i = 0; i < cA.length; i++) {
         if (mapB.has(cA[i].id)) { lca = cA[i]; dA = i; dB = mapB.get(cA[i].id); break; }
       }
-      if (!lca) { out.innerHTML = `<div class="insp-box">No common ancestor found.</div>`; return; }
+      if (!lca) {
+        out.innerHTML = `<div class="insp-box" style="text-align:center;">No common ancestor found.</div>`;
+        return;
+      }
+
       const rel = describeRishta(dA, dB);
-      const pA = cA.slice(0, dA + 1).reverse(), pB = cB.slice(0, dB + 1).reverse();
+      const pA = cA.slice(0, dA + 1).reverse();
+      const pB = cB.slice(0, dB + 1).reverse();
+      const primaryRel = state.lang === 'hi' ? rel.hi : rel.en;
+      const secondaryRel = state.lang === 'hi' ? rel.en : rel.hi;
+
+      const waText = `🌳 *Kanhai Village Vanshavali — Rishta*\n👤 ${mA.full_name} ↔ ${mB.full_name}\n🤝 ${rel.en} (${rel.hi})\n👑 Common Ancestor: ${lca.full_name} (Gen ${lca.generation})`;
+
       out.innerHTML = `
-        <div class="insp-box" style="border-color:var(--gold);text-align:center;margin-bottom:12px;">
-          <div style="font-size:0.74rem;font-weight:700;color:var(--gold);">✦ Common Ancestor: ${esc(getName(lca))}</div>
-          <div style="font-family:var(--font-serif);font-size:1.15rem;font-weight:700;color:var(--emerald);margin-top:4px;">${esc(state.lang === 'hi' ? rel.hi : rel.en)}</div>
+        <div class="rishta-banner">
+          <button type="button" class="rishta-lca-pill" onclick="focusMemberInTree('${lca.id}')" title="View Common Ancestor in Tree">
+            👑 ${state.lang === 'hi' ? 'साझा पूर्वज' : 'Common Ancestor'}: ${esc(getName(lca))} (G${lca.generation}) →
+          </button>
+          <div class="rishta-rel-main">${esc(primaryRel)}</div>
+          <div class="rishta-rel-sub">${esc(secondaryRel)}</div>
+          <div class="rishta-meta-row">
+            <span class="chip-btn" style="pointer-events:none;">${esc(getName(mA))}: ${dA} ${state.lang === 'hi' ? 'पीढ़ी' : (dA === 1 ? 'step' : 'steps')}</span>
+            <span class="chip-btn" style="pointer-events:none;">${esc(getName(mB))}: ${dB} ${state.lang === 'hi' ? 'पीढ़ी' : (dB === 1 ? 'step' : 'steps')}</span>
+            <a href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" class="btn-primary" style="padding:6px 12px;font-size:0.74rem;text-decoration:none;">💬 ${state.lang === 'hi' ? 'व्हाट्सएप पर शेयर करें' : 'Share on WhatsApp'}</a>
+          </div>
         </div>
-        <div class="form-row-2">
-          ${[pA, pB].map((path, idx) => `
-            <div class="insp-box">
-              <div class="field-label">Lineage ${idx + 1}</div>
-              ${path.map(m => `<div style="padding:3px 0;font-size:0.8rem;">• <strong>G${m.generation}</strong> ${esc(getName(m))}</div>`).join('')}
+
+        <div class="rishta-timeline-grid">
+          ${[
+            { title: `${state.lang === 'hi' ? 'वंश क्रम 1' : 'Lineage 1'}: ${getName(mA)}`, path: pA },
+            { title: `${state.lang === 'hi' ? 'वंश क्रम 2' : 'Lineage 2'}: ${getName(mB)}`, path: pB }
+          ].map(col => `
+            <div class="rishta-chain-card">
+              <div class="field-label" style="color:var(--emerald);margin-bottom:8px;">${esc(col.title)}</div>
+              <div>
+                ${col.path.map((m, idx) => {
+                  const isLca = idx === 0;
+                  const isTarget = idx === col.path.length - 1;
+                  const dotCls = isTarget ? 'is-target' : (isLca ? 'is-lca' : '');
+                  return `
+                    <div class="rishta-step">
+                      <span class="rishta-step-dot ${dotCls}">G${m.generation}</span>
+                      <div style="min-width:0;flex:1;">
+                        <button type="button" class="rishta-step-btn" onclick="openInspector('${m.id}')">${esc(getName(m))}</button>
+                        <div style="font-size:0.7rem;color:var(--text-muted);">${esc(getAltName(m) || getThok(m))}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
             </div>
           `).join('')}
         </div>
@@ -4074,6 +4239,7 @@
     });
 
     window.addEventListener('resize', () => {
+      updateThokScrollArrows();
       if (state.view === 'tree') fitTreeToViewport(false);
     });
   </script>
